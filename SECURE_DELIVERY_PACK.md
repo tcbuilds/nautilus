@@ -16,7 +16,7 @@ Install the Pi-native workflows separately into Pi's global Agent Skills directo
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/tcbuilds/nautilus/main/install-tools.sh | sh -s -- \
-  --skills pi-implement,pi-review --agents none --dest "$HOME/.agents"
+  --skills pi-implement,pi-review,pi-review-scorecard --agents none --dest "$HOME/.agents"
 ```
 
 Install all Nautilus tools:
@@ -31,8 +31,9 @@ The runtime-specific implementation and review skills need their corresponding h
 
 Required for `/skill:pi-review` and `/skill:pi-implement`:
 
-- Pi with `pi-subagents` 0.46.0 or newer enabled.
-- Executable `worker` and `reviewer` agents; `oracle` is needed only for the repeated-finding circuit breaker.
+- Pi with `pi-subagents` 0.79.0 or newer enabled, with reviewer receipts that include `resolvedModel` after a reply.
+- Executable `worker` and `reviewer` agents. Check the four [review model routes](skills/pi-review/SKILL.md#required-models) before launch.
+- Install `pi-review-scorecard` with `pi-review`. The helper needs Python 3.8+ with SQLite on Unix and Pi receipts under `/tmp/pi-subagents-uid-<uid>/async-subagent-runs/`. Keep `~/.local/state/pi-review/history.sqlite3` private.
 - A clean Git source state when using Pi-managed parallel worktrees. Single-writer workflows can preserve an existing worktree when project policy allows it.
 
 Required for `/codex-review` and `/codex-implement`:
@@ -42,6 +43,7 @@ Required for `/codex-review` and `/codex-implement`:
 
 Optional:
 
+- Pi Review can use Pi codemode and OpenRouter for a second opinion. Without a classifier, the parent agent [checks findings directly](skills/pi-review/SKILL.md#parent-led-triage). The same review and scorecard rules apply.
 - `rtk` - the skills' command examples wrap calls in `rtk proxy`. Both skills document the no-rtk fallback (drop the wrapper and report it), so this is optional.
 - CodeGraph - both skills use `codegraph explore` for structural questions when a `.codegraph/` index exists, and both document a read-only fallback when it does not.
 
@@ -79,7 +81,8 @@ cp "$HOME"/.claude/skills/codex-*/assets/*.config.toml "${CODEX_HOME:-$HOME/.cod
 - `/repo-orientation` - creates onboarding-quality repo breakdowns for shared codebases.
 - `/codex-review` - runs a second-pass Codex review and blocks Critical/High findings.
 - `/codex-implement` - executes one slice or an implementation-plan task, phase, or full plan through file-owned Luna workers in isolated worktrees; the parent verifies each slice and one independent Astra reviewer gates the integrated phase.
-- `/skill:pi-review` - runs fresh-context Pi reviewers, synthesizes evidence-backed findings, and verifies fixes through retained reviewer runs.
+- `/skill:pi-review` - sends the full diff to four reviewers and requires a verified scorecard receipt.
+- `/skill:pi-review-scorecard` - compares confirmed findings, completion, time, and estimated costs using local history.
 - `/skill:pi-implement` - executes tasks or plans through Pi-native workers, managed worktrees, parent verification, and the Pi-native review gate without invoking an external agent CLI.
 - `/hardening-audit` - checks production, LLM, MCP, API, and infrastructure hardening.
 - `/compliance-review` - maps evidence and gaps for enterprise or regulated-environment readiness.

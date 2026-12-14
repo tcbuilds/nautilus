@@ -86,10 +86,10 @@ Install the Pi-native implementation and review skills into Pi's shared Agent Sk
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/tcbuilds/nautilus/main/install-tools.sh | sh -s -- \
-  --skills pi-implement,pi-review --agents none --dest "$HOME/.agents"
+  --skills pi-implement,pi-review,pi-review-scorecard --agents none --dest "$HOME/.agents"
 ```
 
-Pi discovers `$HOME/.agents/skills/` globally. Invoke them as `/skill:pi-implement` and `/skill:pi-review`. They require `pi-subagents` 0.46.0 or newer; they use native workers, reviewers, managed worktrees, retained runs, and acceptance evidence instead of invoking an external agent CLI.
+Pi discovers `$HOME/.agents/skills/` globally. Use `/skill:pi-implement` to build, `/skill:pi-review` to review, and `/skill:pi-review-scorecard` to compare reviewers. Install all three together. **No classifier or OpenRouter account is required.** Without one, the parent agent checks each finding and records the scorecard locally. See [Pi prerequisites](SECURE_DELIVERY_PACK.md#prerequisites) for model and runtime requirements.
 
 Filter by name or opt out of clobbering:
 
@@ -108,7 +108,7 @@ curl -fsSL https://raw.githubusercontent.com/tcbuilds/nautilus/main/install-tool
 
 # Pi-native skills only
 curl -fsSL https://raw.githubusercontent.com/tcbuilds/nautilus/main/install-tools.sh | sh -s -- \
-  --skills pi-implement,pi-review --agents none --dest "$HOME/.agents"
+  --skills pi-implement,pi-review,pi-review-scorecard --agents none --dest "$HOME/.agents"
 ```
 
 See `sh install-tools.sh --help` for the full flag list (`--skills`, `--agents`, `--dest`, `--no-overwrite`, `--ref`).
@@ -180,6 +180,9 @@ nautilus/
 │   ├── pi-review/
 │   │   ├── SKILL.md
 │   │   └── assets/findings-ledger.schema.json
+│   ├── pi-review-scorecard/
+│   │   ├── SKILL.md
+│   │   └── scripts/history.py
 │   └── <skill-name>/SKILL.md
 ├── agents/
 │   ├── README.md

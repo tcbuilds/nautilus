@@ -57,12 +57,12 @@ If integration conflicts, stop. The ownership or dependency graph was wrong. Do 
 After all required slices are integrated:
 
 1. Run configured repository validation.
-2. Run one complete `/skill:pi-review` discovery pass over baseline to integrated head. Parallel review angles may share the pass, but each must inspect the same complete diff from fresh context.
+2. Run one complete `/skill:pi-review` discovery pass over baseline to integrated head. All four reviewers get the same prompt and complete diff in fresh contexts.
 3. Synthesize accepted repairs into one writer contract.
 4. Rerun affected checks after repair.
-5. Resume retained reviewers only for their own fingerprints and fix hunks.
-6. Trigger the review circuit breaker on repeated invariants or conflicting evidence.
-7. Run final full validation and any policy-required fresh confirmation.
+5. The parent verifies repairs and the scorecard receipt. Do not resume reviewers for partial checks.
+6. Follow Pi Review stopping rules. Reassess repeated failures before another repair.
+7. Run final validation. If another review is required, send the full updated diff to all four reviewers.
 
 Only then mark parent checkboxes complete.
 

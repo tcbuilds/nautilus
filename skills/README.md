@@ -49,7 +49,7 @@ Pi user-level install for Pi-native skills:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/tcbuilds/nautilus/main/install-tools.sh | sh -s -- \
-  --skills pi-implement,pi-review --agents none --dest "$HOME/.agents"
+  --skills pi-implement,pi-review,pi-review-scorecard --agents none --dest "$HOME/.agents"
 ```
 
-The first command installs under `$HOME/.claude/`; the Pi command installs under `$HOME/.agents/`, whose `skills/` directory Pi discovers globally. Pass `--skills name1,name2` to select a subset or `--no-overwrite` to refuse conflicts. Invoke the installed workflows as `/skill:pi-implement` and `/skill:pi-review`. They require `pi-subagents` 0.46.0 or newer.
+The first command installs under `$HOME/.claude/`; the Pi command installs under `$HOME/.agents/`, whose `skills/` directory Pi discovers globally. Pass `--skills name1,name2` to select a subset or `--no-overwrite` to refuse conflicts. Invoke the installed workflows as `/skill:pi-implement`, `/skill:pi-review`, and `/skill:pi-review-scorecard`. See [Pi prerequisites](../SECURE_DELIVERY_PACK.md#prerequisites).

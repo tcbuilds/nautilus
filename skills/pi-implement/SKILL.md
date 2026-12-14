@@ -1,7 +1,7 @@
 ---
 name: pi-implement
 description: Execute one implementation slice or an implementation_plan.md task, phase, or full plan through Pi-native subagent workflows. Uses parent-owned design, one writer per worktree, managed isolation for safe parallel lanes, independent verification, and a pi-review gate. Use only when running Pi with pi-subagents.
-compatibility: Requires Pi with pi-subagents 0.46.0 or newer and executable worker and reviewer agents.
+compatibility: Requires Pi with pi-subagents 0.79.0 or newer and executable worker and reviewer agents.
 ---
 
 # Pi Implement
@@ -24,7 +24,7 @@ For a standalone task, treat it as a one-slice phase. For plan work, read [plan 
 
 Before execution:
 
-1. Require `pi-subagents >=0.46.0`; if the installed version cannot be verified, report the unverified preflight rather than assuming retained-resume behavior.
+1. Require `pi-subagents >=0.79.0`; if the installed version cannot be verified, report the unverified preflight rather than assuming retained-resume behavior.
 2. Run `subagent({ action: "list" })` and use only executable, non-disabled agents.
 3. Read repository instructions, the plan or brief, matching path-scoped rules, target source, and relevant tests. The parent personally verifies the load-bearing seams.
 4. Resolve user-owned product, scope, risk, release, merge, and architecture decisions before implementation. Ask rather than delegating an unresolved decision.
@@ -116,19 +116,16 @@ After all required slices are integrated:
 2. Invoke `/skill:pi-review` over the complete baseline-to-head diff.
 3. Synthesize findings; do not forward raw reviewer output directly to a writer.
 4. Send accepted fixes to one writer. Use a managed repair worktree when the active branch must remain stable.
-5. Resume retained reviewers only to verify their named findings and exact fix hunks. Use the latest returned run ID after every resume.
-6. If a fix materially changes the diff, rerun affected checks and the necessary focused review.
-7. Run a fresh final review of the complete final diff when risk or project policy warrants it. Prefer a different model family or provider when available, but never weaken capability, data, or cost policy merely to claim cross-family review.
-
-Stop after three review/fix rounds by default. Stop sooner when no blocker or fix worth doing now remains. If the same invariant survives two fixes, several findings share one root cause, or evidence conflicts, use `/skill:pi-review`'s circuit breaker and replan rather than continuing whack-a-mole.
+5. The parent verifies repairs and reruns the affected checks. Include the verified scorecard receipt in the report.
+6. Follow `/skill:pi-review` for stopping rules. Do not resume reviewers for partial checks. If another review is required, send the entire updated diff to all four reviewers.
 
 ## Completion gate
 
 Complete a slice or plan item only when:
 
 - acceptance behavior and required checks pass;
-- no empirically verified or probed Critical/High regression or newly reachable defect remains;
-- every Medium/Low finding is fixed, backlogged with a link, or accepted under project policy with rationale;
+- the Pi Review gate and scorecard receipt are verified, with no unresolved blocker or major defect;
+- every P0–P3 finding has a recorded disposition, required FIX repairs are verified, and no CHECK is treated as a pass;
 - parent verification covers actual changed paths;
 - plan, handoff, and risk records are updated where applicable.
 
