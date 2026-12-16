@@ -1,60 +1,35 @@
-# Phase 7 — Maintaining the Playbook
+# Phase 7 — Maintain the playbook
 
-The playbook is a living asset. As skills and agents mature through real project use, the playbook should reflect what actually works — not what was speculated up front.
+Use project experience to improve Nautilus. A reusable change can be a clearer instruction, a project template, a skill, or an agent role.
 
-## How sync works
+## Decide what belongs in Nautilus
 
-Source of truth is the local Claude Code config directory:
+For a new skill or role, look for consistent results on at least two projects. For an existing entry, identify the failure or change in behavior that makes an update necessary. Keep project-specific decisions with the project.
 
-- Skills live in `<claude-config>/skills/<name>/SKILL.md`
-- Agents live in `<claude-config>/agents/<name>.md`
+Exclude material that depends on confidential data, private conversations, or access to a personal service. Do not publish private content just because a filter removed names.
 
-The nautilus repo is downstream prose: per-skill and per-agent docs in `skills/` and `agents/`, plus rows in `skills-index.md` and `agents-index.md`.
+## Prepare the change
 
-When a skill or agent earns its place — used across two or more projects, output reliable enough to vouch for publicly — promote it into the playbook with the `/nautilus-sync` skill.
+1. Identify the approved source and revision. Compare it with the current Nautilus files. Preserve unrelated edits in both locations.
+2. Separate shared instructions from tool-specific steps. Label any required platform, model, permissions, or external tools. Do not make a local preference a rule for every project.
+3. Use the repository layout below. Include only the files needed to use the entry. Exclude backups, local history, and generated output.
+4. Remove credentials, private paths, personal details, and internal project names. Inspect the complete change, including examples, scripts, and assets. A scan does not replace manual review.
 
-## The `/nautilus-sync` skill
+| Entry | Nautilus location | Reference |
+| --- | --- | --- |
+| Phase guide | `workflow/` | [README](../README.md#the-software-development-life-cycle) |
+| Template | `templates/` | [Template directory](../templates/) |
+| Skill | `skills/<name>/SKILL.md` and required supporting files | [Skills index](../skills-index.md) |
+| Agent role | `agents/<name>.md` | [Agents index](../agents-index.md) |
 
-```
-/nautilus-sync skill <name>
-/nautilus-sync agent <name>
-```
+The [Nautilus Sync skill](../skills/nautilus-sync/SKILL.md) is optional. It reads a local Claude Code layout. If your source uses a different layout, compare and transfer the approved files directly. Check that the source and destination formats match before you overwrite anything.
 
-What it does, in order:
+## Verify and publish
 
-1. Reads the source from `<claude-config>/skills/<name>/SKILL.md` or `<claude-config>/agents/<name>.md`.
-2. Pipes the source through a deterministic sanitizer that strips identity strings, hardcoded paths, embedded API keys, exchange/protocol names, project codenames, and incidental trading-domain framing.
-3. Reframes the sanitized content into the playbook's per-entry format (When / What / Examples / Gotchas for skills; What it's for / When to delegate / Examples / Anti-patterns for agents).
-4. Writes the new doc to `nautilus/skills/<name>.md` or `nautilus/agents/<name>.md`. Warns on >50% size deltas.
-5. Appends a row to the matching index file if not already present.
-6. Prints a substitution summary: how many path refs, identity strings, API keys, and codenames were stripped.
+Update affected links and index entries. Check the examples and instructions from a new reader’s point of view. For an installable entry, verify the files in a separate location before replacing a working copy.
 
-The skill does not commit. Review the diff, then commit and push manually.
+Review the complete change. Commit and push only with permission. Verify the published revision and compare any local copies you update with that revision. If publication fails, keep the local changes and report the difference.
 
-## When to invoke
+## Exit criteria
 
-- After a skill or agent has been used on at least two distinct projects with consistent results.
-- After meaningfully upgrading the source SKILL.md or agent definition in local config.
-- After discovering a sanitization gap that the regex pass should have caught — patch the sanitizer, then re-sync everything affected.
-
-## When not to invoke
-
-- For skills or agents that are inherently private (pull private transcripts, hardcode one person's services, or depend on confidential context). These do not get sanitized — they get excluded.
-- Before the entry has earned its place. The point of the playbook is signal, not exhaustive coverage. If something hasn't proven itself, leave it out.
-
-## Sanitizer scope
-
-The sanitizer covers recurring leakage patterns observed across local skills and agents:
-
-- Home-directory paths -> `<home>/`
-- Identity strings (GitHub user, email, org names) → placeholders
-- Embedded API keys and bare hex strings ≥32 chars → `<redacted-...>`
-- Named exchanges, protocols, project codenames → generic placeholders
-- `readme-status-badges` trailer blocks (the auto-generated python invocations)
-- Incidental trading-domain framing (only softened when the entry isn't genuinely trading-domain — the sanitizer detects this and leaves real domain framing intact)
-
-The regex table lives with the sanitizer implementation. Add new patterns there as new leakage vectors emerge.
-
-## Lifecycle in one sentence
-
-Mature the source locally, sync downstream into nautilus when the entry is ready, review the diff, commit and push.
+The entry works for its stated purpose, lists its requirements, and contains no private project data. Record what you verified and whether the change is local or published.

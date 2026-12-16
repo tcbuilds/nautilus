@@ -1,41 +1,33 @@
-# Phase 2 — Init
+# Phase 2 — Set up the project
 
-Generate the project's `CLAUDE.md` so every future Claude Code session in this repo plays by the right rules.
+Make the project rules easy to find and follow. A new contributor must be able to start work without the previous conversation.
 
-## What to run
+## Check what exists
 
-The Claude Code `/init` command. It scans the codebase and produces a `CLAUDE.md` at the project root.
+Read the project instructions, contribution guide, security policy, and build configuration. Check which commands the project uses for local checks and continuous integration (CI). Reuse existing rules and tools. Do not replace project files with generated defaults.
 
-## What the generated `CLAUDE.md` MUST contain
+## Record the working rules
 
-Two non-negotiables:
+Use the project’s existing guide. If there is none, choose a location that contributors can find. Include:
 
-1. **Mandatory agent delegation.** The top-level Claude Code session is an orchestrator only. It never writes code, runs commands, or makes edits directly. All implementation work flows through specialized agents invoked via the Agent tool. Subagents executing under that orchestrator *are* the specialists and must ship — they don't refuse implementation work by citing the orchestrator rule.
+- The purpose of the project and the location of the approved spec.
+- The commands to build, test, and check a change. List any required tools or permissions.
+- The coding standards and any extra rules for specific files or directories.
+- Who can edit, review, approve, publish, and deploy changes. Record any limits on delegation and data sharing.
+- How to report a failed check and how to recover from a failed release.
 
-2. **Adherence to `.claude/rules/standards.md` and matching path-scoped rules**
-   as the ground truth for code style, comments, data handling, file management,
-   Git workflow, and process management. Do not duplicate those rules in
-   `CLAUDE.md`.
+Keep one authoritative copy of each rule. Link to it instead of copying it into several instruction files.
 
-## ADR directory
+## Make the rules available
 
-Init also creates `doc/adr/` at the project root, with the first ADR seeded:
+A person can read the guide directly. If you use an agent, check which files it actually reads. For example, some tools read `AGENTS.md` and Claude Code reads `CLAUDE.md`. If the tool does not load a rule, provide it with the task. Do not assume that a link alone loads the rule.
 
-- `doc/adr/0001-record-architecture-decisions.md` — establishes the practice and points at `templates/adr-template.md`.
+Use a setup command or a tool-specific template only if it matches project policy. Check the result for unsupported commands, fixed model names, and delegation rules before you adopt it.
 
-Every irreversible-or-expensive-to-reverse decision after that gets its own numbered ADR. Database choice, auth model, deploy target, runtime, language. The ADRs live next to the code, are reviewed in PRs like any other change, and are never edited after merge — when superseded, mark the old one and link forward.
+## Record design decisions
 
-## When `/init` output isn't strong enough
-
-Use `templates/CLAUDE.md.template` as the starting boilerplate. Either:
-
-- Replace the `/init` output entirely with the template and customize the project-specific sections, or
-- Merge the strongest parts of `/init`'s output into the template skeleton.
-
-The template exists because `/init` is good at codebase summary but uneven at encoding workflow rules. The merge gives you both.
+For decisions that are costly to reverse, use an architecture decision record (ADR). Follow the existing convention or start with the [ADR template](../templates/adr-template.md) in `doc/adr/`. Record the alternatives, the decision, and its effects. If a decision changes, link the new record to the old one. Preserve the original reasons.
 
 ## Exit criteria
 
-`CLAUDE.md` is committed, relies on the installed `.claude/rules/` contract,
-encodes orchestrator/delegation rules explicitly, and the project is ready for
-roadmapping.
+A contributor can find the spec, identify the applicable rules, and run the permitted checks. Record any setup limits before [Phase 3: Plan the work](03-roadmap.md).

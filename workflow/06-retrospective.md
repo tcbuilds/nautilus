@@ -1,56 +1,36 @@
-# Phase 6 — Retrospective
+# Phase 6 — Review the project
 
-The playbook is a living asset; so is the project. After each phase of the implementation plan, and again at end-of-project, run a retrospective. Solo retros work — the discipline is the writing, not the meeting.
+A retrospective is a short review of how the work went. Run one after each implementation phase and before the project moves to maintenance. After an incident, reuse the [postmortem](05-incident-response.md) instead of writing the same account twice.
 
-## When to retro
+## Compare the plan with the results
 
-- After each phase of the `implementation_plan.md`.
-- After every customer-impacting incident (the postmortem doubles as a partial retro).
-- At end of project, before flipping to maintenance mode.
+Read the approved requirements, outcome records, review findings, and release history. Separate observed results from assumptions. If a requirement changed, record who approved the change and why.
 
-## DORA scoreboard
+Use these questions for a team discussion or written notes:
 
-Track four numbers per project. Review them after each retro. The goal is direction of travel, not absolute targets.
+1. What worked? Cite a change, decision, or check that helped.
+2. What failed or took longer than expected? Identify the cause if you know it.
+3. What surprised you? Which assumption did the evidence challenge?
+4. What will you try next? State how you will know if it helped.
+5. Who owns each action, and when is it due?
 
-| Metric | What it measures | How to track |
-|---|---|---|
-| **Deployment frequency** | Throughput | Count deploys per week. |
-| **Lead time for changes** | Throughput | Median commit-to-prod time. |
-| **Change failure rate** | Stability | Share of deploys that needed a rollback or hot-fix. |
-| **Recovery time** | Stability | Time from incident detection to mitigation. |
+## Track delivery trends
 
-Movement matters more than absolute values. If failure rate is climbing, slow down and find why.
+For projects that deploy software, use these four measures to compare similar periods. Record the period, data source, and definitions. Use the same definitions each time.
 
-## Retro template
+| Measure | How to calculate it |
+| --- | --- |
+| Deployment frequency | Count production deployments per week. |
+| Lead time for changes | Find the median time from a commit to its release in production. |
+| Change failure rate | Divide deployments that required a rollback or urgent fix by total deployments. |
+| Recovery time | Measure the time from incident detection until the impact was under control. |
 
-Five sections, no preamble.
+Mark missing data as unknown. If there were no deployments, the change failure rate does not apply. Do not report zero failures as proof that no incidents occurred.
 
-### What worked
+## Record the next action
 
-Concrete artifacts: this skill, this agent, this template, this rule, this commit pattern. List them.
-
-### What did not work
-
-Specific frictions. "Skill X kept failing on Y," "agent Z misread the spec," "three hours were lost on W." Name the thing.
-
-### What surprised me
-
-The most underrated section. Surprises are signals you don't yet have a model for. Capture them even when they are positive.
-
-### What to try next
-
-Concrete next experiments. New skill to build, new agent pattern to try, new check to add to the standards. One sentence each.
-
-### Action items
-
-| Owner | Action | Due date |
-|---|---|---|
-| Project owner | ... | YYYY-MM-DD |
-
-## Feed the playbook
-
-Every retro is an input to nautilus. If a skill, agent, template, or rule earns its place across multiple projects, promote it via `/nautilus-sync` (Phase 7). If a rule fails repeatedly, retire it. The playbook reflects what works in practice — not what was speculated up front.
+Save the notes with the project. Add each action to the existing work tracker with an owner and due date. Review unfinished actions from the previous period.
 
 ## Exit criteria
 
-Retro doc is written and saved with the project. DORA numbers are recorded. Action items are tracked. Anything graduating to the playbook is on the `/nautilus-sync` queue.
+The record explains what to keep, change, or investigate. Send lessons that apply to other projects to [Phase 7: Maintain the playbook](07-maintaining-the-playbook.md).

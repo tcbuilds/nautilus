@@ -1,56 +1,44 @@
-# Phase 4 — Build
+# Phase 4 — Build and review
 
-Execute the plan. From here on, the workflow runs mostly through skills and agents.
+Build the next approved phase whose prerequisites are complete. A developer can do the work directly or use a coding agent, subject to project rules.
 
-## What to run
+## Start or resume work
 
-Choose the active harness's native workflow:
+Read the spec, plan, project rules, and progress notes. Compare them with the current files, version history, and checks. Preserve unrelated work. If the previous phase still needs review, verification, or required publication, finish that step first. A checked box alone does not establish completion.
 
-- **Claude Code:** `/claude-build` reads `implementation_plan.md` and dispatches specialized agents through the Agent tool.
-- **Pi:** `/skill:pi-implement` reads the same plan and coordinates `worker`, `reviewer`, and optional `oracle` roles through `pi-subagents`. It uses one writer per worktree, Pi-managed isolation for safe parallel lanes, and `/skill:pi-review` for the independent gate.
-- **Codex-backed flows:** `/codex-implement` remains available when its external CLI/profile workflow is intentionally required.
+## Implement the change
 
-Do not make one harness shell out to another merely to obtain implementation or review.
+1. State the expected result, exclusions, affected files, and checks before editing.
+2. Make the smallest change that meets the requirement. Run focused checks as you work.
+3. If you divide the work, assign each change to one owner. Run independent edits in parallel only in isolated work areas. Integrate changes in dependency order.
+4. Record failed approaches and what ruled them out. Do not repeat a failed repair without new evidence or a different approach.
 
-## Orchestrator discipline
+## Verify and review the phase
 
-The top-level session remains the decision-maker and gate owner. In Claude Code, repository policy may require strict orchestrator-only behavior: no direct edits or commands, with every task delegated to a specialist. In Pi, `/skill:pi-implement` follows its native parent-owned contract: the parent resolves design, scopes work, verifies evidence, and owns Git while one `worker` writes in each active worktree.
+Compare each expected result with the actual behavior. For the draft example, reopen the saved text and check what happens when saving fails. Use a safe environment. A successful build alone cannot show that the text survived.
 
-Common Claude Code specialist routing includes:
+Record the version, conditions, steps, observations, and limits of each check. Use the [outcome statuses](../README.md#what-counts-as-done). Record missing evidence instead of guessing. Use time limits that fit the project. Get approval before replacing an agreed observation period with a shorter replay. Explain what the replay cannot establish.
 
-- Python core work → `python-core-engineer`
-- Performance work → `performance-optimizer`
-- Git/CI/repo ops → `git-platform-engineer` (use `github-master` only for GitHub-specific work)
-- Codebase exploration → `Explore`
-- Network/connectivity issues → `network-diagnostics`
-- And so on — see `agents-index.md` and the global agent list.
+Give an independent reviewer the full change, proposed plan updates, requirements, and permitted evidence. Use a person or the approved review process. Check for missing behavior, incorrect results, and work outside the scope. Verify findings, repair confirmed defects, and repeat affected checks. Follow any stricter project rules.
 
-Always pass `model="opus"` on Agent calls. Never use `general-purpose` — pick the specialist.
+## Optional tool examples
 
-## Sequencing
+Use only a workflow that your project supports. These examples do not require you to install other workflows.
 
-Start with Phase 0 of the plan. Finish it. Then Phase 1. Then Phase 2. Resist the urge to jump ahead — each phase exists because later phases assume it works.
+- **Pi:** [Pi Implement](../skills/pi-implement/SKILL.md) runs [Pi Review](../skills/pi-review/SKILL.md) at phase boundaries.
+- **Claude Code:** [Claude Build](../skills/claude-build/SKILL.md) uses the Codex review process.
+- **Codex:** [Codex Implement](../skills/codex-implement/SKILL.md) uses [Codex Review](../skills/codex-review/SKILL.md).
 
-## End-of-phase ritual
+If the selected workflow already provides the required review, do not repeat it by default.
 
-After every phase:
+## Record progress and prepare for release
 
-1. **Verify it works.** Run tests, hit the endpoint, exercise the CLI. Don't trust "looks right."
-2. **Commit** with a descriptive message that explains *why* the changes were made, not just what changed.
-3. **Push only once the owner OKs it.** Commit locally at the phase boundary and report the phase result plus the commit SHA — in a repo where a push triggers deploys, scans, or keyword-activated pipelines, pushing is a production event, not a bookkeeping step.
+Apply the reviewed plan updates after the required checks pass. Confirm that the final files still match the evidence. Record the results, unresolved risks, and next action so another contributor can resume.
 
-## Proven enforcement lessons
+Before you push, merge, or create a tag, check which actions will start automatically. If an action can start a deployment, complete the [release checks](../skills/release-readiness/SKILL.md) and get deployment approval first. Confirm the monitoring and rollback steps. Apply the same checks to manual deployments. Permission to push does not authorize deployment.
 
-- Keep edit-time feedback fast and advisory when a task is still incomplete. Enforce cumulative requirements, such as adding tests for new behavior, at the final task gate.
-- A compressed replay may replace an elapsed dogfood window only with explicit owner approval. Record the scenarios covered and what the replay cannot prove; never claim historical commands ran when they were substituted.
-- Preserve failed release tags and attempts. Fix forward with a new version so the deployment record remains auditable.
-- Make review independent of implementation, but executor-aware. Pi uses fresh-context `/skill:pi-review` reviewers and may choose a different capable model family when policy and availability allow it. Codex-backed flows use `/codex-review`; do not dispatch a redundant external reviewer when the active harness already provides an equivalent independent gate.
-- Treat timeouts as bounded repository configuration. A universal short limit can turn a slow passing suite into false evidence.
+Commit and push only with the required permission. Explain why the change was necessary. Verify the remote revision after a push. If publication fails, record the change as local only. Preserve failed release records. Use a new version for a corrected release.
 
-## What carries you the rest of the way
+## Exit criteria
 
-Once Phase 0 is solid and the build loop is humming, the remaining work flows naturally through skills and agents. The orchestrator's job becomes choosing the next task, picking the right specialist, verifying the result, and committing. That's it.
-
-## Reminder
-
-Ship and earn beats polished and sitting in a repo. Every phase that's verified and committed is value captured, with the push following on the owner's OK. Every phase that's "almost ready" is value at risk.
+All required outcomes are verified, the review is complete, and the plan reflects the actual state. Record whether the change is local, published, or deployed. Use [Phase 5](05-incident-response.md) if an incident occurs. Otherwise, continue to [Phase 6](06-retrospective.md).

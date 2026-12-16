@@ -1,39 +1,36 @@
-# Phase 5 — Incident Response (Solo Edition)
+# Phase 5 — Respond to an incident
 
-When something breaks in production, this is the playbook. Solo edition: no Incident Commander handoffs, no separate Comms Lead. You wear all the hats. The discipline is in the artifacts you leave behind.
+Use this guide when a service fails or users report a production problem. Follow the project’s incident policy. One person can cover several roles on a small project.
 
-## Severity ladder
+## Prepare before an incident
 
-Defined up front, not negotiated mid-incident.
+Name the people who can approve recovery actions, communicate with users, and record events. Define thresholds for affected users, outage duration, and financial impact before an alert occurs.
 
-- **SEV1** — Data loss, security breach, prolonged total outage, or revenue impact above a threshold you set in advance. Drop everything.
-- **SEV2** — Significant feature outage or degradation affecting a meaningful share of users. Address within hours.
-- **SEV3** — Minor degradation, partial outage, or recoverable error spike. Address within the working day.
+Use the project’s severity levels. If none exist, use these examples to define them:
 
-Write the threshold numbers down. "I'll know it when I see it" is not a severity ladder.
+| Level | Example | Response |
+| --- | --- | --- |
+| SEV1 | Data loss, a security breach, a total outage, or losses above the agreed limit | Respond immediately. |
+| SEV2 | A major feature fails for a significant share of users. | Respond within hours. |
+| SEV3 | A small group sees a delay or a temporary increase in errors. | Respond within the working day. |
 
-## During the incident
+Link each urgent alert to a runbook. A [runbook](../templates/runbook-template.md) describes the checks, approved recovery steps, and escalation contacts.
 
-1. **Acknowledge** the alert or report. Stop other work.
-2. **Confirm** the symptom. Reproduce if possible.
-3. **Mitigate first, root-cause later.** Roll back, flip a flag, drain traffic, restart the service. Restoring users beats explaining what happened.
-4. **Capture** what you did and when. A scratch file, a Slack message to yourself, a notes app — anything timestamped. Memory rewrites itself within hours.
-5. **Validate** the mitigation worked. Specific check, not "looks fine."
+## Restore service
 
-## After the incident
+1. Acknowledge the report. Record the time, current service state, user impact, and what is still unknown.
+2. Confirm the symptom with a safe check. Preserve relevant evidence without exposing private data.
+3. Follow the runbook. Get the required approval before changing a live system. If you lack permission, contact the person who can act.
+4. Reduce the impact before starting a detailed investigation. Record each action, its time, and its result.
+5. Repeat the check that showed the failure. Confirm that users can complete the affected task and that service measures have recovered.
+6. Report the result and any remaining risk. If recovery is incomplete, keep the incident open and state the next action.
 
-Within one week, write a postmortem using `templates/postmortem-template.md`. Even for solo work. Especially for solo work — there is no team memory to rely on.
+## Learn from the incident
 
-The action items go in your work tracker with owner (you) and due date. Unfulfilled items get reviewed at the start of the next postmortem.
+Within one week, write a [postmortem](../templates/postmortem-template.md). Describe the conditions that allowed the failure, not who to blame. Include the timeline, impact, recovery evidence, and gaps in detection or instructions.
 
-## Runbooks
-
-Every alert that pages you needs a runbook. Use `templates/runbook-template.md`. The runbook URL goes inside the alert payload so it is one click away when you are tired and confused.
-
-## Blameless even when alone
-
-The point of blameless postmortems is not feelings. It is accurate timelines. If you write postmortems that cast yourself as careless, future-you will sanitize them and you will lose the signal. Write the truth: the system was missing a check, the documentation was wrong, the alert fired too late, the deploy lacked a rollback path. Locate the cause in the system.
+Assign each corrective action to an owner with a due date. Update the runbook and review open actions at the [retrospective](06-retrospective.md).
 
 ## Exit criteria
 
-Service is restored. Postmortem is written. Action items are tracked. Runbook is updated based on what you learned.
+Record service recovery when the checks confirm it. Complete the follow-up when the postmortem, action list, and runbook are current.

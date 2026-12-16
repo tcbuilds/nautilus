@@ -1,42 +1,35 @@
-# Phase 3 — Roadmap
+# Phase 3 — Plan the work
 
-Turn the refined spec into a sequenced, checkbox-trackable plan.
+Turn the approved spec into a sequence of small changes. Use the existing project plan. The [roadmap skill](../skills/roadmap/SKILL.md) and the Nautilus build skills use `implementation_plan.md` at the project root.
 
-## What to run
+## Define the phases
 
-The `/roadmap` skill, against the refined `mvp.md` or `idea.md`.
+Start with the first useful result. Each phase should demonstrate a capability without waiting for a later phase. Add a separate setup phase only if it blocks that result. Name the dependency and the check that shows it is ready.
 
-## Output
+Keep each task small enough to finish and check on its own. If a task needs more than two days, look for a smaller useful result. Avoid separate phases for the database, service, and user interface if none can demonstrate a result alone.
 
-`implementation_plan.md` at the project root. Markdown task checkboxes, organized into phases.
+## Describe each task
 
-## Foundations are conditional
+- Link to the requirement, approved request, or known project risk.
+- Name the expected behavior, affected area, and prerequisites.
+- State how to check the result, including a relevant failure case. Identify the evidence and any permission you need.
+- Record any required security, data protection, compatibility, or recovery checks. Separate approved proof work from optional research.
 
-Add a foundational phase only when the request or repository actually needs one. Reuse existing structure, commands, dependencies, and gates first. For a focused change, begin with the first shippable behavior; do not invent repo initialization, scaffolding, environment configuration, lint/test setup, or CI work by default.
+## Example: Save a draft
 
-## Subsequent phases
+**Phase: Save and reopen a draft.** Sharing is outside the approved scope.
 
-Each phase breaks the MVP into a shippable increment. A phase should end with something demonstrable — a route that responds, a script that runs end-to-end, a CLI that does one thing — not a half-wired internal component.
+- [ ] Save the draft and reopen it after a reload. Compare the text with the original.
+- [ ] Keep the unsaved text if saving fails. Check the editor after a failed save in a safe test environment.
 
-## Task granularity
+Both tasks refer to the [draft requirements](01-spec-refinement.md#example-save-a-draft). Record the observed results with the task.
 
-Each task in the plan should be self-contained enough that a specialized agent can execute it given just the task description plus the repo context. If a task requires the agent to first understand five other tasks to even start, split it.
+## Check the plan in both directions
 
-Good task: "Add Postgres connection pool config in `src/db/pool.ts`, expose `getPool()` factory, write tests for connect/disconnect lifecycle."
+First, find a task and a check for each approved requirement. If the behavior already exists, cite the evidence. Distinguish approved deferrals from missing work.
 
-Bad task: "Set up the database."
-
-## Task shape
-
-Every task = one user-visible behavior built end-to-end (UI + logic + data + test). Under 2 days of work. Demoable when done.
-
-No horizontal "set up the database" or "build the API layer" tasks. Those are not tasks — they hide inside a feature task. A real task lands a slice of the product, top to bottom.
-
-Bad task: "Set up the database."
-Good task: "Add user signup endpoint that persists to the users table, returns a session token, and has integration test coverage."
-
-If the task is too big to ship in 2 days, split it into thinner vertical slices, not horizontal layers.
+Next, check that each task has a reason to exist. Flag extra work, conflicting rules, missing checks, or tasks scheduled before their prerequisites. For a read-only audit, report these gaps without editing the plan.
 
 ## Exit criteria
 
-`implementation_plan.md` exists, every task traces to a requirement or concrete repository risk, each task is scoped tightly enough to delegate, and the smallest complete plan covers the spec without gaps. Persisted-data survival, rollback/recovery, security, and supported public contracts remain protected without speculative compatibility machinery.
+The plan covers the approved scope. Each phase has a useful result and a way to verify it. Resolve gaps that affect the next phase before [Phase 4: Build and review](04-build.md).

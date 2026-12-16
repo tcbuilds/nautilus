@@ -1,37 +1,26 @@
 # Phase 0 — Discovery
 
-Where ideas get fleshed out before any code or tooling is involved.
+Identify the problem before you choose a solution. Start with a user report, an example, a sketch, or a short idea. You can work alone, talk to users, or use an approved assistant.
 
-## Where it happens
+## Describe the problem
 
-**claude.ai web**, not Claude Code (could work, but haven't tested/also no deep research). Long-form back-and-forth in a browser tab is the right environment for this stage. Local CLI sessions burn context on file reads and tool calls; the web chat lets you think out loud across many turns without that overhead.
+1. Identify who has the problem and what they need to do.
+2. Describe what happens today. Separate observations from assumptions.
+3. Find the smallest change that would help. Explain how a user could tell that it worked.
+4. List the limits on time, cost, data use, and technology. Identify what can wait.
 
-## Input
+For an existing product, check how users do the task now. An existing feature or a change to the instructions might solve the problem. Remove private data before sharing examples with a person or service.
 
-A rough idea. Could be one sentence, could be a paragraph, could be a screenshot of something that inspired you.
+## Example: Save a draft
 
-```
-Let's make a trading bot for X exchange. Ideally with lowest latency possible. 
-What all does that entail? 
-Where should I place infrastructure? 
-Let's create an idea.md we'll use as a living doc.
-Quiz me about important architectural setups before finalizing. use askuserquestiontool.
-```
+A writer needs to leave an unfinished draft and continue later. The smallest useful change lets the writer save the text and reopen it. Sharing the draft with other people can wait.
 
-## Output
+One question remains: What happens to the text if the save fails?
 
-A single document checked into the new project's root: `mvp.md` (or `idea.md` if it's still early-stage). A good output contains:
+## Record the result
 
-- **Problem statement** — what hurts, who it hurts, why now.
-- **Proposed solution** — high-level shape of what you'd build.
-- **Scope boundaries** — what's in, what's explicitly out.
-- **Success criteria** — how you'll know it worked.
-- **Constraints** — tech stack, time budget, money budget, anything fixed by external reality.
+Use the existing project brief or the [idea template](../templates/idea-template.md). For a minimum viable product, use the [MVP template](../templates/mvp-template.md). A single file such as `idea.md` or `mvp.md` is enough. Record the problem, proposed change, scope, success criteria, limits, and open questions.
 
-Implementation detail stays light. Architecture and stack decisions belong in spec refinement, not here.
+## Exit criteria
 
-## When to leave this phase
-
-When the document is coherent enough to hand to Claude Code for refinement. You don't need every gap filled — that's what Phase 1 is for. You need enough scaffolding that someone reading it understands what you're trying to build and roughly why.
-
-If you can't answer "what is the smallest version of this that's useful," you're not done with discovery yet.
+A reader can explain the user need, the smallest useful change, and what is outside the scope. Take unresolved questions to [Phase 1: Refine the spec](01-spec-refinement.md).

@@ -1,30 +1,30 @@
-# Phase 1 — Spec Refinement
+# Phase 1 — Refine the spec
 
-Take the raw discovery doc and turn it into something a build process can actually consume.
+Turn the project brief into a specification (spec) that a developer can use to plan the work. Edit the existing draft instead of creating a second source of requirements.
 
-## Where it happens
+## Check the draft
 
-Claude Code, in the project directory. The `mvp.md` or `idea.md` from Phase 0 is now in the repo.
+1. Read the brief, existing project rules, and any decisions that limit the design.
+2. For each important requirement, identify the starting conditions, user action, and expected result.
+3. Describe what must happen at a limit or when an operation fails. Include recovery when it matters.
+4. Define how to measure success. For a comparison, state the starting value or how to measure it under the same conditions.
+5. Identify conflicts, missing decisions, and work that the owner excluded.
 
-## What to run
+For a rule that must always hold, state its assumptions and give an example that would break it. Do not invent a limit or require a mathematical proof without an approved reason.
 
-The `/refine-spec` skill. It reads the draft and interactively quizzes the user across multiple rounds via `AskUserQuestion`, filling gaps, resolving ambiguity, and revamping the document into final form.
+## Resolve open questions
 
-## Prerequisites
+Check the available evidence first. Ask the decision owner about gaps that affect scope, cost, safety, or acceptance. For a mature draft, ask up to five focused questions, one at a time. For a new idea, work through related topics in several rounds.
 
-`.claude/rules/standards.md` should already be installed at this point, with
-path-scoped rules under `.claude/rules/`. Architecture decisions made during
-refinement need to honor those standards. If they are absent, the spec can drift
-in directions the build phase must undo.
+Record each answer in the section it affects. Mark unanswered questions and state which work depends on them. The [refine-spec skill](../skills/refine-spec/SKILL.md) can guide this process if your tool supports it.
 
-## How to use it well
+## Example: Save a draft
 
-- Run it once for a baseline pass.
-- Re-run it with a targeted prompt when you want deeper interrogation on a specific axis. Examples: "ask harder questions about the data model," "drill into auth and session handling," "find the parts of this that are hand-wavy about scale."
-- Treat every round as a chance to surface the assumptions you didn't know you were making.
+| Condition | Action | Required result |
+| --- | --- | --- |
+| The writer has entered text. | Save, reload, and reopen the draft. | The editor displays the original text. |
+| The save operation fails. | Return to the editor. | The editor still contains the unsaved text. |
 
 ## Exit criteria
 
-The spec is fully scoped and there is no major ambiguity left. Someone unfamiliar with the project should be able to read the refined doc and produce a roadmap from it without having to ask the user clarifying questions.
-
-If you're tempted to "figure it out during the build" on something architectural, refine more first.
+The owner and developer agree on the scope and expected results. No unresolved decision prevents planning the selected work. Continue to [Phase 2: Set up the project](02-init.md).
