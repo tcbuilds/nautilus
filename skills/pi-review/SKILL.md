@@ -253,7 +253,15 @@ Use the same prompt for all configured models, with the packet path filled in:
 > Challenge the evidence: does it show the requested result on this revision,
 > including relevant failure paths? Flag stale results, missing comparisons,
 > and checks that would pass even with the defect. For formal claims check
-> assumptions, bounds, and the link to the code. Separate an unverified outcome
+> assumptions, bounds, and the link to the code. For Meta Code Proof or other
+> proofs, check that real inputs satisfy the preconditions, that the statement
+> rules out plausible wrong results, and that independent checker evidence
+> matches the exact source, model, and claim. Flag placeholders in the solution
+> or its proof dependencies, not prescribed placeholders in an owner challenge.
+> Check comparator evidence for pinned claims. Flag hidden assumptions or a
+> model counterexample presented as a real bug without safe native replay.
+> Do not require optional proofs or start proof jobs during review. A missing
+> required proof is an evidence gap, not proof of a defect. Separate an unverified outcome
 > from an observed defect. Never infer success from a green build or consensus.
 > For each bug, identify the broken requirement,
 > regression, or safety risk. Group examples of the same failure and report the

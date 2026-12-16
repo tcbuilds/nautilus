@@ -153,6 +153,15 @@ NOT VERIFIED keep dependent work open. A passing build, a review receipt, or
 a proof about a model cannot replace observation of required runtime behavior.
 Never change live state or obtain extra access just to produce evidence.
 
+Meta Code Proof is optional. Do not launch it on the strength of Goal mode
+alone. Follow pi-implement's approval, budget, and checker rules. Preserve the
+claim, input revisions, proof result, evidence reference, and limits on resume.
+Invalidate proof evidence when relevant code, assumptions, model, or toolchain
+changes. If a required proof is missing, stale, inconclusive, or refuted, keep
+the phase open and report the next safe action. Never weaken the claim to
+finish. Skip unavailable optional checks without blocking ordinary work.
+Explain the result in plain language separately from observed behavior.
+
 ## Work and verification
 
 Work through phases in dependency order. Within a phase, use small changes with

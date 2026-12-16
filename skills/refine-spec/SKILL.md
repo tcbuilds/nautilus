@@ -108,7 +108,13 @@ and recovery cases. For a comparison, identify the baseline and measurement
 conditions. Check whether the wording distinguishes success from a plausible
 failure. Only ask about material gaps within the selected question budget;
 record any remaining gaps as open.
-For a critical rule that must always hold, state the rule and its assumptions.
+For a critical rule that must always hold, state it in plain language. Name
+valid inputs, assumptions, and an example that would break the rule. Check that
+some real input meets the assumptions. For a lossless sort, require both sorted order
+and preservation of every item, including duplicates. Do not assume a top-ten
+or deduplicated list has the same contract. Flag whether a
+proof is required by the user or project, optional, or unnecessary. Do not
+start Meta Code Proof or make it a dependency during refinement.
 Keep unapproved limits or unknown behavior open, not implied by the design.
 
 Before handoff, check the wording, not the implementation. For each important

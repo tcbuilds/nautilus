@@ -1,215 +1,122 @@
 <p align="center">
-  <img src="nautilus.jpg" alt="Nautilus shell" width="320">
+  <img src="nautilus.jpg" alt="Nautilus shell" width="220">
 </p>
 
-<h1 align="center">nautilus</h1>
+# Nautilus
 
-<p align="center"><strong>AI-augmented SDLC playbook — idea → spec → standards → roadmap → ship.</strong></p>
+**Ask your coding agent to show what changed for the user.**
 
-Nautilus is a reusable software delivery playbook for developers who use AI as an engineering accelerator without lowering the bar for planning, review, testing, incident response, or documentation. It turns loose product ideas into scoped specs, implementation plans, standards, and shipping routines that can be reused across projects.
+Nautilus is a collection of skills, agent roles, and project templates for Pi, Claude Code, and Codex. Use one skill to tighten a spec or run a whole project in small, reviewable phases. The skills are instructions your agent follows, not a service with access to your repository.
 
-## Why this exists
+[Quickstart](#quickstart) · [Pi workflow](#the-pi-workflow) · [What counts as done?](#what-counts-as-done) · [Optional code proofs](#optional-code-proofs) · [Skills](skills-index.md) · [Agents](agents-index.md)
 
-AI-assisted development is still software development. Nautilus makes that visible: every project starts with a written spec, adopts coding standards, breaks work into reviewable increments, validates changes, and records lessons after shipping. The goal is not to replace engineering judgment with prompts; the goal is to make AI-assisted work auditable, repeatable, and easier to improve.
+## What counts as done?
 
-## The Workflow
+Say you ask for a **Save draft** button. A green build tells you the app compiles. A screenshot tells you the button exists. Neither tells you whether your work survives a refresh.
 
-1. **[Discovery](workflow/00-discovery.md)** — Long-form ideation on claude.ai web. Output: `mvp.md` or `idea.md`.
-2. **[Spec Refinement](workflow/01-spec-refinement.md)** — `/refine-spec` interrogates the draft and tightens it.
-3. **[Init](workflow/02-init.md)** — `/init` generates a project-level `CLAUDE.md` rooted in the standards.
-4. **[Roadmap](workflow/03-roadmap.md)** — `/roadmap` produces `implementation_plan.md` with phased checkboxes.
-5. **[Build](workflow/04-build.md)** — use the active harness's native orchestrator: `/claude-build` in Claude Code or `/skill:pi-implement` in Pi.
-6. **[Incident Response](workflow/05-incident-response.md)** — Severity ladder, mitigation discipline, and blameless postmortems for when production breaks.
-7. **[Retrospective](workflow/06-retrospective.md)** — Per-phase and end-of-project retros with a DORA scoreboard, feeding lessons back into the playbook.
-8. **[Maintaining the Playbook](workflow/07-maintaining-the-playbook.md)** — `/nautilus-sync` promotes mature skills and agents into this repo with sanitization.
+A useful acceptance check is: **save a draft, reload the page, reopen it, and compare the text.** Then check what happens if saving fails. Does the app keep the text and tell the user it wasn't saved?
 
-## Cross-cutting
+For each important result, the agent records what it expected, what it observed, how to repeat the check, and where to find the evidence. A short note can be enough. Keep credentials and private data out of reports.
 
-- **[Token Economy](token-economy.md)** — `caveman` mode and `rtk` cut token spend across every phase. Foundational infrastructure for any long-running Claude Code workflow.
-- **[Secure Delivery Pack](SECURE_DELIVERY_PACK.md)** — skills, templates, and agent roles for enterprise or compliance-sensitive delivery.
-- **[LGTM](https://github.com/tcbuilds/lgtm)** — a Rust binary that checks agent edits, blocks unresolved policy violations before an agent can call a task complete, and records what was verified. The enforcement layer beneath the review gate.
+| Status | Meaning |
+| --- | --- |
+| **VERIFIED** | The observed result meets the requirement. |
+| **FAILED** | The result contradicts the requirement. |
+| **BLOCKED** | A permission, tool, or other prerequisite is missing. |
+| **NOT VERIFIED** | The check didn't run, or the evidence is stale or inconclusive. |
+
+Only **VERIFIED** counts toward completion of a required outcome. If a repair changes the behavior under review, check it again.
 
 ## Quickstart
 
-### Install project standards
-
-Bootstrap the cross-language baseline plus per-language pattern files into any project with a single command:
+Choose the tools you use. Run the examples below from a Nautilus checkout. Review the installer scripts first. They download files from GitHub, default to `main`, and support `--ref` to select a revision.
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/tcbuilds/nautilus/main/install.sh | sh
+git clone https://github.com/tcbuilds/nautilus.git
+cd nautilus
 ```
 
-That writes `.claude/rules/standards.md` and
-`.claude/rules/patterns/{rust,python,typescript}.md` (plus the patterns
-`README.md`) into the current directory. Claude loads `standards.md` every
-session and selects the pattern files through their `paths:` frontmatter.
-
-Filter by language:
+### Pi
 
 ```sh
-# Rust only
-curl -fsSL https://raw.githubusercontent.com/tcbuilds/nautilus/main/install.sh | sh -s -- --lang rust
-
-# Polyglot subset
-curl -fsSL https://raw.githubusercontent.com/tcbuilds/nautilus/main/install.sh | sh -s -- --lang rust,typescript
-
-# Different target directory; overwrite if files already exist
-curl -fsSL https://raw.githubusercontent.com/tcbuilds/nautilus/main/install.sh | sh -s -- --dest ./myproj --force
+sh install-tools.sh --dest "$HOME/.agents" --agents none --no-overwrite \
+  --skills refine-spec,roadmap,pi-implement,pi-review,pi-review-scorecard,production-goal
 ```
 
-See `sh install.sh --help` for the full flag list (`--lang`, `--dest`, `--force`, `--ref`).
+Run `/reload` in an existing Pi session. For implementation and review, check the [Pi prerequisites](SECURE_DELIVERY_PACK.md#prerequisites) and [four reviewer models](skills/pi-review/SKILL.md#required-models) first. Use Pi Goal only if you want automatic continuation. **Neither OpenRouter nor Lean is required for ordinary reviews.**
 
-If you would rather not pipe `curl` to `sh`, do it manually with the tarball:
+### Claude Code and Codex
 
 ```sh
-curl -L https://github.com/tcbuilds/nautilus/archive/main.tar.gz | tar xz
-mkdir -p .claude/rules/patterns
-cp nautilus-main/templates/claude-rules/standards.md .claude/rules/
-cp nautilus-main/templates/claude-rules/patterns/README.md .claude/rules/patterns/
-cp nautilus-main/templates/claude-rules/patterns/rust.md .claude/rules/patterns/
-rm -r nautilus-main
+# Claude Code (includes the Codex review gate)
+sh install-tools.sh --dest "$HOME/.claude" --no-overwrite --agents none --codex-profiles \
+  --skills refine-spec,roadmap,claude-build,codex-review
+
+# Native Codex (shares the user skill directory with Pi)
+sh install-tools.sh --dest "$HOME/.agents" --no-overwrite --agents none --codex-profiles \
+  --skills refine-spec,roadmap,codex-implement,codex-review
 ```
 
-Swap `rust.md` for `python.md` or `typescript.md` (or copy multiple) as needed.
+Choose the command for your agent. If you already installed the Pi set, omit `refine-spec,roadmap` from the Codex list. The Claude build workflow uses the Codex review gate, so configure the Codex CLI before building. The Codex profile option also installs profiles under `CODEX_HOME` or `~/.codex`. See the [Secure Delivery Pack](SECURE_DELIVERY_PACK.md) for runtime requirements and agent roles. Check `sh install-tools.sh --help` for filters. Without `--no-overwrite`, the installer replaces selected skill directories. Back up local edits first.
 
-### Install user-level tooling
-
-Sync the playbook's sanitized Claude Code skills and agents into `$HOME/.claude/` so they auto-load in every session:
+### Project standards
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/tcbuilds/nautilus/main/install-tools.sh | sh
+sh install.sh --dest /path/to/your/project --lang rust,python,typescript
 ```
 
-That writes each skill into `$HOME/.claude/skills/<skill-name>/` and each agent into `$HOME/.claude/agents/<agent-name>.md`. Defaults install everything available; existing files are overwritten (sync semantics).
+Replace the path and choose the languages you need. This adds [project rules](templates/claude-rules/) under `.claude/rules/`. See `sh install.sh --help` for options. For manual installation, copy only the [skill directories](skills/), [agent files](agents/), or [templates](templates/) you need from your checkout.
 
-Install the Pi-native implementation and review skills into Pi's shared Agent Skills directory:
+## The Pi workflow
+
+Start where your project is. If you already have a plan, go straight to the audit.
+
+| Step | Run in Pi | What happens |
+| --- | --- | --- |
+| 1. Define success | `/skill:refine-spec idea.md` | Clear up important decisions, failure cases, and limits. |
+| 2. Make a plan | `/skill:roadmap` | Turn the spec into `implementation_plan.md` with useful milestones and checks. |
+| 3. Audit the plan | `/skill:roadmap analyze` | Find missing requirements, extra work, and gaps in verification without editing files. |
+| 4. Build a phase | `/skill:pi-implement phase` | Implement the next phase, verify the results, and run independent review. |
+| 5. Compare reviewers | `/skill:pi-review-scorecard` | Inspect local history, including confirmed findings, completion rates, time, and estimated costs. |
+
+Resolve material gaps before building. Use `/skill:pi-implement` for one task or `/skill:pi-implement all` for the remaining plan. For an existing diff, run `/skill:pi-review` directly. You don't need a second review just because implementation finished.
+
+[Pi Review](skills/pi-review/SKILL.md) sends the same complete diff to four independent reviewers. The parent agent checks their claims against the evidence and records the [scorecard](skills/pi-review-scorecard/SKILL.md). An optional classifier can advise the parent. Keep `~/.local/state/pi-review/history.sqlite3` private.
+
+### Let Pi continue between phases
+
+After the plan audit, use `/skill:production-goal` **instead of** starting a manual build. It prepares a project-specific goal file. Read it, check the permissions and limits, then submit the command it prints, usually `/goal production-goal.md`.
+
+[Production Goal](skills/production-goal/SKILL.md) tells the supervisor to check the repository on resume, finish outstanding verification, and keep enough evidence for another session to continue. Creating the file does not start work. Publication and live changes need separate authority.
+
+## Optional code proofs
+
+A normal check asks, “Did this work for the inputs we tried?” A mathematical proof asks, “Does this rule hold for **every** input covered by these assumptions?”
+
+Suppose you want to sort a list without losing any items. Returning an empty list would satisfy “the output is sorted.” The rule also needs to say **keep every input item, including duplicates**. That’s why reviewers check the rule itself as well as the proof.
+
+Nautilus can use [Meta Code Proof](https://github.com/facebookresearch/code-proof) for selected high-risk rules. Install it separately using [Meta's instructions](https://github.com/facebookresearch/code-proof#install). It is not bundled with Nautilus. Use a Python 3.11+ environment and the Lean version pinned by the skill. If your default Python is older and you use `uv`, you can check Breeze setup without changing the system Python:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/tcbuilds/nautilus/main/install-tools.sh | sh -s -- \
-  --skills pi-implement,pi-review,pi-review-scorecard --agents none --dest "$HOME/.agents"
+(cd "$HOME/.agents/skills/code-proof" && \
+  uv run --no-project --python 3.12 bash scripts/preflight.sh --lane breeze)
 ```
 
-Pi discovers `$HOME/.agents/skills/` globally. Use `/skill:pi-implement` to build, `/skill:pi-review` to review, and `/skill:pi-review-scorecard` to compare reviewers. Install all three together. **No classifier or OpenRouter account is required.** Without one, the parent agent checks each finding and records the scorecard locally. See [Pi prerequisites](SECURE_DELIVERY_PACK.md#prerequisites) for model and runtime requirements.
+Preflight can download tools and build libraries. It does **not** prove anything about your application. Only run trusted code or use an isolated environment.
 
-For the full outcome workflow, add `refine-spec,roadmap,production-goal` to the comma-separated Pi skill list above. [Production Goal](skills/production-goal/SKILL.md) needs Pi Goal for execution. It writes a prompt, not a running job. Inspect the prompt before starting it. Installing the skills does not authorize publication or live changes.
+| Mode | When it helps | What a successful proof covers |
+| --- | --- | --- |
+| Breeze | A small calculation or function | A simplified model of the function. |
+| Flight | A rule spanning several functions | A translation using a tested but incomplete language model. |
+| Cert | A supported C program on Linux x86-64 | Extracted C under CompCert's formal rules and stated assumptions. |
 
-Each material outcome needs evidence: expected versus observed behavior, how to repeat the check, and any gaps. Use formal verification selectively for critical rules. A proof about a model does not establish that the running software behaves the same way.
+Try asking: *“Identify one important rule in this calculation. Explain what Breeze could check, what it would miss, and the expected cost before starting.”*
 
-Filter by name or opt out of clobbering:
+Agree on the rule, mode, and budget first. The agent reports **PROVED**, **REFUTED**, **INCONCLUSIVE**, or **NOT ATTEMPTED** separately from observed behavior. A model can be wrong. Check counterexamples against real code when safe, and never replace a required runtime check with a proof.
 
-```sh
-# Specific skills only
-curl -fsSL https://raw.githubusercontent.com/tcbuilds/nautilus/main/install-tools.sh | sh -s -- --skills refine-spec,build
+## Explore the playbook
 
-# Specific agents only
-curl -fsSL https://raw.githubusercontent.com/tcbuilds/nautilus/main/install-tools.sh | sh -s -- --agents git-platform-engineer
-
-# Refuse to overwrite anything that already exists in ~/.claude/
-curl -fsSL https://raw.githubusercontent.com/tcbuilds/nautilus/main/install-tools.sh | sh -s -- --no-overwrite
-
-# Different destination root
-curl -fsSL https://raw.githubusercontent.com/tcbuilds/nautilus/main/install-tools.sh | sh -s -- --dest /tmp/fresh-claude
-
-# Pi-native skills only
-curl -fsSL https://raw.githubusercontent.com/tcbuilds/nautilus/main/install-tools.sh | sh -s -- \
-  --skills pi-implement,pi-review,pi-review-scorecard --agents none --dest "$HOME/.agents"
-```
-
-See `sh install-tools.sh --help` for the full flag list (`--skills`, `--agents`, `--dest`, `--no-overwrite`, `--ref`).
-
-The skill and agent payload fills out as artifacts mature in the playbook. In early phases the installer may report "no skills available" or "no agents available" and exit cleanly — that is expected.
-
-If you would rather not pipe `curl` to `sh`, do it manually with the tarball:
-
-```sh
-curl -L https://github.com/tcbuilds/nautilus/archive/main.tar.gz | tar xz
-mkdir -p ~/.claude/skills ~/.claude/agents
-# Copy each skill directory you want (skip the framing README.md):
-cp -R nautilus-main/skills/<skill-name> ~/.claude/skills/
-# Copy each agent file you want (skip the framing README.md):
-cp nautilus-main/agents/<agent-name>.md ~/.claude/agents/
-rm -rf nautilus-main
-```
-
-The repo-level `skills/README.md` and `agents/README.md` are framing docs about the convention — they are not loadable artifacts, so leave them out of `~/.claude/`.
-
-## Repo Layout
-
-```
-nautilus/
-├── README.md
-├── install.sh                      # project-level bootstrap installer
-├── install-tools.sh                # user-level skills + agents installer
-├── .github/                        # PR and issue templates
-├── AGENTS.md                       # contributor guide for AI agents and maintainers
-├── CONTRIBUTING.md                 # contribution and validation workflow
-├── SECURITY.md                     # vulnerability and sensitive-data reporting
-├── CODE_OF_CONDUCT.md
-├── LICENSE
-├── SECURE_DELIVERY_PACK.md
-├── OPEN_SOURCE_CHECKLIST.md
-├── CLAUDE.md                       # repo-level orchestrator instructions
-├── workflow/
-│   ├── 00-discovery.md
-│   ├── 01-spec-refinement.md
-│   ├── 02-init.md
-│   ├── 03-roadmap.md
-│   ├── 04-build.md
-│   ├── 05-incident-response.md
-│   ├── 06-retrospective.md
-│   └── 07-maintaining-the-playbook.md
-├── templates/
-│   ├── claude-rules/
-│   │   ├── standards.md
-│   │   └── patterns/
-│   │       ├── README.md
-│   │       ├── rust.md
-│   │       ├── python.md
-│   │       └── typescript.md
-│   ├── CLAUDE.secure-delivery-template.md
-│   ├── AGENTS.secure-delivery-template.md
-│   ├── mvp-template.md
-│   ├── idea-template.md
-│   ├── CLAUDE.md.template
-│   ├── adr-template.md
-│   ├── runbook-template.md
-│   ├── postmortem-template.md
-│   ├── migration-pattern.md
-│   └── ci-pipeline.yml
-├── skills/
-│   ├── README.md
-│   ├── pi-implement/
-│   │   ├── SKILL.md
-│   │   └── references/plan-orchestration.md
-│   ├── pi-review/
-│   │   ├── SKILL.md
-│   │   └── assets/findings-ledger.schema.json
-│   ├── pi-review-scorecard/
-│   │   ├── SKILL.md
-│   │   └── scripts/history.py
-│   └── <skill-name>/SKILL.md
-├── agents/
-│   ├── README.md
-│   └── <agent-name>.md
-├── examples/
-│   ├── README.md
-│   └── example-project/
-├── skills-index.md
-├── agents-index.md
-└── token-economy.md
-```
-
-## How to use this repo
-
-- **Bootstrap a new project** with the [Quickstart](#quickstart) one-liner — it drops the always-loaded standards and path-scoped language patterns into `.claude/rules/`. For other templates (`CLAUDE.md.template`, `mvp-template.md`, `idea-template.md`), copy them in by hand from `templates/`.
-- **Reference the workflow docs** in order — each phase has a single short page describing what to run, what the output is, and when to move on.
-- **Contribute back.** Living asset, not artifact. Every project that uses this playbook updates the playbook in the same PR — new lessons, new skills, new agent patterns. The shell grows with each chamber.
-- **Pull this repo** as a reference inside future Claude Code sessions when you need the canonical version of the workflow.
-
-## Contributing
-
-Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for validation steps, documentation standards, and review expectations.
-
-## License
-
-MIT. See [LICENSE](LICENSE).
+- **Plan:** [Discovery](workflow/00-discovery.md) · [Spec refinement](workflow/01-spec-refinement.md) · [Project setup](workflow/02-init.md) · [Roadmap](workflow/03-roadmap.md)
+- **Deliver:** [Build](workflow/04-build.md) · [Incident response](workflow/05-incident-response.md) · [Retrospective](workflow/06-retrospective.md) · [Maintain the playbook](workflow/07-maintaining-the-playbook.md)
+- **Reference:** [Skills](skills-index.md) · [Agents](agents-index.md) · [Token economy](token-economy.md) · [LGTM](https://github.com/tcbuilds/lgtm)
+- **Contribute:** [Contribution guide](CONTRIBUTING.md) · [Security policy](SECURITY.md) · [MIT license](LICENSE)

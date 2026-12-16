@@ -153,6 +153,41 @@ search establishes only what was checked within those bounds. A proof applies
 only under its assumptions. Document the link to the implementation and verify
 required behavior separately. If a required proof is missing, keep it open.
 
+### Optional Meta Code Proof
+
+Most work needs only the outcome checks above. Use the separately installed
+`code-proof` skill only for an authorized property and lane within an agreed
+budget. The parent owns approvals. Follow its preflight and mandatory stops,
+including human decisions about semantics, assumptions, and pinned properties.
+Use an approved Python 3.11+ environment for preflight and follow-up commands.
+Keep untrusted code isolated: building proofs and replaying inputs can execute
+code. Do not install dependencies, extend shared tools, publish artifacts,
+or contact third parties without separate permission.
+
+Record the lane, exact source and proof revisions, proof artifact, assumptions,
+excluded cases, and independent checker or replay result. Reject placeholders in the checked
+solution or its proof dependencies, unapproved assumptions, or a weakened claim.
+A prescribed placeholder in the owner's pinned challenge is not a solution;
+require the comparator to check the separate solution against that challenge. Distinguish the proof result from
+the four outcome statuses:
+
+- **PROVED**: the checker accepted the stated property and required audits passed.
+  Breeze covers its encoding; Flight covers its tested language model; Cert
+  covers the extracted C program under CompCert Csem. Name the limits.
+- **REFUTED**: a checked counterexample violates the property. Replay it safely
+  on the actual code before calling it a software defect. If replay is unsafe,
+  unavailable, or inconclusive, report a suspected defect with the software
+  claim unverified. Only identify a model gap when evidence shows the mismatch.
+- **INCONCLUSIVE**: the attempt timed out, failed, or lacks sufficient evidence.
+  A failed proof search is not a bug. Do not retry indefinitely.
+- **NOT ATTEMPTED**: no proof ran. State why if one was planned.
+
+Explain what was checked, what it means for the user, and what remains unknown
+in plain language. Never count a proof as runtime evidence. A required proof
+needs PROVED for the approved claim on the current inputs, plus the required
+behavior checks. Optional proof work does not block delivery by itself, but
+investigate any credible defect before accepting the outcome.
+
 ## Gate the integrated phase
 
 After all required slices are integrated:
