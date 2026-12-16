@@ -17,6 +17,7 @@ Quick reference for the agent skills used in the nautilus workflow.
 | `/skill:pi-implement` | Execute a task, phase, or plan through Pi-native workers, managed worktrees, parent verification, and the Pi-native review gate. | Phase 4 / Cross-cutting — Implementation |
 | `/skill:pi-review` | Give four independent reviewers the full diff and verify findings before scoring. | Cross-cutting — Review |
 | `/skill:pi-review-scorecard` | Compare local reviewer history by model and effort, including solo findings, speed, and estimated cost. | Cross-cutting — Review |
+| `/skill:production-goal` | Prepare a resumable Pi Goal prompt with verified outcomes and phase reviews. | Phase 4 — Implementation |
 | `/hardening-audit` | Audit web apps, APIs, LLM integrations, and MCP/agent tool surfaces for production hardening gaps. | Cross-cutting — Security |
 | `/compliance-review` | Review repository evidence and gaps for enterprise or regulated-environment readiness without claiming certification. | Cross-cutting — Compliance |
 | `/data-classification` | Classify data flows, storage, logs, prompts, MCP outputs, and retention rules. | Cross-cutting — Data governance |

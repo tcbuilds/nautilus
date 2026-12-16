@@ -1,11 +1,11 @@
 ---
 name: refine-spec
-description: Read a draft spec file (idea.md, mvp.md, prd.md, brief.md, plan.md, spec.md, etc.) and interactively quiz the user across multiple rounds with AskUserQuestion to fill gaps, resolve ambiguity, and revamp the document into its final form. Use when asked to "refine my idea", "tighten this spec", "turn this into an MVP doc", "interrogate my brief", "polish this PRD", "ask me questions about idea.md", or when the user points at a draft document and wants it sharpened through Q&A.
+description: Read a draft spec file (idea.md, mvp.md, prd.md, brief.md, plan.md, spec.md, etc.) and use focused clarification or a full interview to fill gaps, resolve ambiguity, and revamp the document into its final form. Use when asked to "refine my idea", "tighten this spec", "turn this into an MVP doc", "interrogate my brief", "polish this PRD", "ask me questions about idea.md", or when the user points at a draft document and wants it sharpened through Q&A.
 ---
 
 # Refine Spec
 
-Transform a rough draft spec into a finalized document by reading it, identifying gaps, asking the user targeted clarifying questions in multiple rounds via AskUserQuestion, then rewriting the file in place.
+Transform a rough draft spec into a finalized document by reading it, identifying gaps, resolving material questions, and updating the file in place.
 
 ## Inputs
 
@@ -55,7 +55,17 @@ Read the target file in full. Build a mental model of:
 
 Match the document's apparent type (idea note, MVP scope, PRD, technical spec, marketing brief, etc.) and use that to anchor what "finalized form" means.
 
-### 2. Plan Question Rounds
+### 2. Choose the clarification depth
+
+For a mature draft or a targeted rerun, skip the full interview below.
+Ask zero to five questions total, one at a time, highest impact first.
+Only ask if the answer changes scope, behavior, risk, or acceptance and
+cannot be established from the draft or project evidence. After each answer,
+reassess the gaps. Stop early when none remain. In step 4, edit only the
+affected sections, reconcile conflicting wording, and list unresolved decisions.
+Do not reopen settled choices or rewrite the rest of the draft.
+
+For full discovery on a rough draft, use the following rounds.
 
 Use Round 0 findings to bias every default in every later round. When an option matches the user's existing stack, mark it "(Recommended)" with the discovery reference (e.g., "Cloudflare R2 (Recommended — you already pay Cloudflare)"). Generic best-practice options come second.
 
@@ -69,9 +79,12 @@ Group questions into **3–5 thematic rounds**, ordered from foundational to det
 
 Skip rounds that the draft already answers cleanly. Add rounds if the doc-type demands it.
 
-### 3. Ask in Batches via AskUserQuestion
+### 3. Ask in batches during full discovery
 
-For each round, batch **2–4 related questions** into a single AskUserQuestion call (the tool supports up to ~5 questions per call). For each question:
+Use the active question tool (Pi: `ask_user`; Claude Code: `AskUserQuestion`)
+or ask in conversation if permitted and no tool is available. Batch only
+independent questions, two to four at a time. Ask dependent questions later.
+For each question:
 - Provide 3–4 concrete multiple-choice options when the answer space is enumerable
 - Always include an open-ended escape hatch by letting the user supply a custom answer
 - Keep question text tight; put nuance in the option labels
@@ -80,21 +93,36 @@ Between rounds, briefly acknowledge what you learned (one sentence) before launc
 
 ### 4. Synthesize & Rewrite
 
-After the final round:
+For full discovery, after the final round:
 - Rewrite the target file in place with Edit/Write
 - Preserve the user's voice and any strong existing prose
 - Add/restructure sections so the doc reads as a finalized version of its type
 - Mark any remaining unknowns explicitly as `**Open question:**` rather than guessing
 - Do **not** invent facts the user didn't supply — the rule is fill from answers, flag the rest
 
-### 5. Confirm
+### 5. Check the requirements and confirm
+
+For each material requirement, state the starting conditions, action, and
+observable result in the user's terms. Include relevant rejection, boundary,
+and recovery cases. For a comparison, identify the baseline and measurement
+conditions. Check whether the wording distinguishes success from a plausible
+failure. Only ask about material gaps within the selected question budget;
+record any remaining gaps as open.
+For a critical rule that must always hold, state the rule and its assumptions.
+Keep unapproved limits or unknown behavior open, not implied by the design.
+
+Before handoff, check the wording, not the implementation. For each important
+outcome, can a reader tell what triggers it and what observable result counts
+as success? Check relevant limits, failure and recovery behavior, scope
+boundaries, and consistent terminology. Cite unresolved gaps by section;
+never invent thresholds. Flag decisions that block planning.
 
 End with a short summary: what changed, what's still open, suggested next step (e.g., "ready to share with stakeholders" or "needs one more pass on pricing").
 
 ## Guardrails
 
 - **Discover before defaulting.** Run §0 (Discovery) first on greenfield projects. Bias every Round 1+ default toward the user's existing stack. Generic best-practice answers are the fallback, not the lead.
-- **Don't ask everything at once.** Multi-round is the point — it gives the user time to think and you time to adapt later questions to earlier answers.
+- **For full discovery, don't ask everything at once.** Multi-round is the point — it gives the user time to think and you time to adapt later questions to earlier answers.
 - **Don't ask what the doc already answers.** Read first, ask second.
 - **Don't ask what discovery already answers.** If `~/.cloudflared/config.yml` exists, don't ask "what reverse proxy?" — propose the existing tunnel.
 - **Don't fabricate.** If the user skips a question, mark the section as open rather than filling with plausible-sounding content.

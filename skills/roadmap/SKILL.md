@@ -1,11 +1,20 @@
 ---
 name: roadmap
-description: Create or update implementation_plan.md with the smallest evidence-backed set of Markdown task checkboxes that fully satisfies the request. Use when asked to plan a project, create a task list, organize implementation, identify what needs to be done, or update an existing implementation plan.
+description: Create, update, or audit implementation_plan.md with the smallest evidence-backed set of Markdown task checkboxes that fully satisfies the request. Use when asked to plan a project, create a task list, organize implementation, identify what needs to be done, or update an existing implementation plan.
 ---
 
 # Implementation Plan Manager
 
 Create or update an `implementation_plan.md` file with Markdown task checkboxes for tracking project tasks. Scale the plan to the request: a simple fix may need one vertical slice and one verification step; a larger project may need phases.
+
+## Read-only analysis
+
+For `/roadmap analyze` or an audit request, do not create or edit files.
+Read the existing plan, approved scope, applicable rules, and relevant evidence.
+Run the final check below instead of the planning steps. Report only exceptions
+with source locations and the decision or document needed to resolve each.
+If inputs are missing, name them and mark coverage unverified. If none are
+missing and no gaps remain, state the scope checked and that no gaps were found.
 
 ## Anti-slop rules (read first)
 
@@ -57,7 +66,7 @@ If the task is too big to ship in 2 days, split it into thinner vertical slices,
 
 ## Project shape — ask before planning
 
-Before writing the plan, identify the project shape. Use AskUserQuestion if the answer isn't obvious from the codebase + spec:
+Before writing the plan, identify the project shape. If the codebase and spec leave this unclear, use the active question tool (Pi: `ask_user`; Claude Code: `AskUserQuestion`) or ask in conversation if permitted and no tool is available:
 
 - **Solo private-to-public OSS tool** (one dev, no MR/PR review, ships when ready): skip CI-on-MR/PR, skip pre-commit, skip branch protection. Keep distribution + eval + anti-goal guards if the spec calls for them.
 - **Team SaaS / production service**: CI, branch protection, monitoring, alerting are load-bearing. Include them.
@@ -146,28 +155,25 @@ Every compatibility task must name the real consumer or persisted data, the fail
    - Preserve completed work, remove stale duplication, and avoid reorganizing unaffected sections.
 
 3. **Structure the plan with:**
-   - Clear section headers grouped by milestone or capability (## M0 — Scaffolding, ## M1 — Core feature, etc.)
+   - Group milestones by independently useful outcomes. State how to demonstrate each outcome without later milestones. Separate shared foundations only when they block those outcomes; name the dependencies.
    - Parent tasks with nested sub-tasks using proper indentation.
    - Priority indicators where relevant (High, Medium, Low).
    - Estimated effort only when the spec or user has anchored a timeline.
    - Links to related spec sections, files, or issues — task-to-source traceability.
-   - Concrete acceptance criteria and the smallest relevant test, build, lint, or runtime check.
+   - For each material outcome, name the expected observation, the smallest safe check, and the evidence it produces. Include a relevant negative case and a comparable baseline for change claims. Flag any access or permission needed. A build checks buildability, not runtime behavior.
+   - For a critical invariant, consider a formal check when risk justifies it and scope permits it. State the property, assumptions, bounds, and how the model relates to the code. Distinguish required proofs from optional research. Do not introduce a proof toolchain without approval.
    - Review gates only where they control real risk. For secure-delivery projects, prefer explicit gates such as `/data-classification`, `/secure-code-review`, the active harness's native independent gate (`/skill:pi-review` in Pi or `/codex-review` in Codex-backed flows), `/hardening-audit`, and `/release-readiness` at the milestone where their evidence is needed.
 
 4. **Example format** (deliberately minimal — do NOT pad with infra unless the spec requires it):
 
 ```markdown
-## M0 — Foundations
-- [x] Initialize repo
-- [ ] Scaffold backend per spec §6
-- [ ] Define core data model per spec §6.2
+## M1 — Create and reopen a draft (spec §Drafts)
+- [ ] Save a draft and reopen it after reload.
+  - [ ] Verify the saved text survives reload without the sharing feature.
 
-## M1 — Core feature
-- [ ] {feature from spec §X}
-  - [ ] {sub-task tracing to spec line Y}
-
-## Cross-cutting
-- [ ] Tests covering critical paths (per spec §testing)
+## M2 — Share a saved draft (spec §Sharing; requires M1)
+- [ ] Share an existing draft with a selected reader.
+  - [ ] Verify the selected reader can open it and an unrelated reader cannot.
 
 ## Deferred / Out of scope (this iteration)
 - CI on MR/PR — solo dev, manual gates suffice for now
@@ -201,13 +207,21 @@ If the project does not handle sensitive data, production access, or customer-fa
 
 ## Final check
 
-Before saving, verify that:
+Before saving or reporting an audit, check coverage in both directions. For
+each approved requirement and acceptance condition, locate a task with a
+concrete check or cite evidence that existing behavior already satisfies it.
+Distinguish authorized deferrals from missing work. Flag conflicting constraints,
+violations of mandatory project rules, and tasks ordered before prerequisites.
+Reuse section names or existing IDs. No separate coverage document is needed.
+
+Verify that:
 
 - Every task traces to the spec, explicit user intent, or a concrete failure.
 - Every task contributes directly to the requested outcome.
+- Each milestone demonstrates a useful outcome without later work. For a shared prerequisite, name the outcome it blocks and how to verify readiness.
 - Blast radius and contract risks are represented.
 - No simpler existing solution was missed.
 - No speculative abstraction, extensibility, fallback, infrastructure, or compatibility work slipped in.
 - Every compatibility task names a real consumer, persisted-data requirement, or explicit contract.
 - Persisted-data survival, rollback/recovery, security, and supported public contracts remain protected.
-- Completion state and acceptance criteria are verifiable.
+- Every required outcome has a reproducible check and evidence that can distinguish success from failure. Flag missing baselines, permissions, and required formal checks.

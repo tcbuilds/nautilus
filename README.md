@@ -91,6 +91,10 @@ curl -fsSL https://raw.githubusercontent.com/tcbuilds/nautilus/main/install-tool
 
 Pi discovers `$HOME/.agents/skills/` globally. Use `/skill:pi-implement` to build, `/skill:pi-review` to review, and `/skill:pi-review-scorecard` to compare reviewers. Install all three together. **No classifier or OpenRouter account is required.** Without one, the parent agent checks each finding and records the scorecard locally. See [Pi prerequisites](SECURE_DELIVERY_PACK.md#prerequisites) for model and runtime requirements.
 
+For the full outcome workflow, add `refine-spec,roadmap,production-goal` to the comma-separated Pi skill list above. [Production Goal](skills/production-goal/SKILL.md) needs Pi Goal for execution. It writes a prompt, not a running job. Inspect the prompt before starting it. Installing the skills does not authorize publication or live changes.
+
+Each material outcome needs evidence: expected versus observed behavior, how to repeat the check, and any gaps. Use formal verification selectively for critical rules. A proof about a model does not establish that the running software behaves the same way.
+
 Filter by name or opt out of clobbering:
 
 ```sh

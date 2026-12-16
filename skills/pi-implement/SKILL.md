@@ -25,7 +25,7 @@ For a standalone task, treat it as a one-slice phase. For plan work, read [plan 
 Before execution:
 
 1. Require `pi-subagents >=0.79.0`; if the installed version cannot be verified, report the unverified preflight rather than assuming retained-resume behavior.
-2. Run `subagent({ action: "list" })` and use only executable, non-disabled agents.
+2. Run `subagent({ action: "list" })` and use only executable, non-disabled agents. Verify requested models and effort in the active registry. Do not switch providers without approval.
 3. Read repository instructions, the plan or brief, matching path-scoped rules, target source, and relevant tests. The parent personally verifies the load-bearing seams.
 4. Resolve user-owned product, scope, risk, release, merge, and architecture decisions before implementation. Ask rather than delegating an unresolved decision.
 5. Define a validation contract: expected behavior, focused checks, user-visible exercise where relevant, and evidence required from the writer.
@@ -33,15 +33,29 @@ Before execution:
 
 The parent owns slicing, decisions, integration, validation, findings disposition, plan updates, and Git publication. Children do not launch subagents unless an explicitly configured fanout role is assigned that narrow job.
 
+## Reconcile before each phase or resume
+
+Read the current approved scope, plan, applicable rules, and existing progress
+notes. Compare the recorded baseline, ownership, changes, checks, and any
+publication claims with current Git state and evidence. Recheck stale results.
+Do not assume a checked box, memory, or a worker report proves completion.
+Preserve unexpected changes and resolve conflicts before dependent edits.
+
+Within the requested task or phase range, select the next incomplete item with
+verified prerequisites. Never skip a dependency or expand a single-task request.
+Pass its requirement reference, observable outcome, exclusions, and verification
+step to fresh workers. Carry forward failed approaches and the evidence needed
+to try a different repair. If nothing is ready, report the unmet prerequisite.
+
 ## Slice by ownership and risk
 
-Default to one writer in the active worktree. Use parallel writers only when the work has genuinely independent file ownership and each writer receives `worktree: true`.
+Optimize wall-clock time by dispatching genuinely independent slices in parallel managed worktrees. Use one writer per worktree. Use one writer in the active worktree when slices overlap, the ownership graph is uncertain, or isolation cannot be established safely.
 
 - Give each design-bearing or cross-cutting item its own slice.
 - Batch small mechanical changes that share one seam.
-- Any shared source, test, fixture, migration, manifest, lockfile, or generated output creates a dependency edge.
+- Any shared source, test, fixture, migration, manifest, lockfile, or generated output creates a dependency edge. Serialize dependent work.
 - Keep a closed editable path set per slice. Required work outside it means `BLOCKED`, not silent scope expansion.
-- Cap a parallel wave at four lanes unless project policy sets a lower limit.
+- Size parallel work to the ready, independent slices and the parent's ability to verify and integrate them. Stay within the shared limit of ten active children, or any lower runtime or project limit.
 - Never run multiple writers in the same checkout.
 
 ## Brief contract
@@ -95,7 +109,7 @@ subagent({
 })
 ```
 
-Every key, task, output, and file set must be lane-specific. Consume each child's durable handoff manifest and patch; do not infer changes from prose or scrape combined output. Verify and integrate lanes in deterministic slice order. A conflict proves the ownership graph was wrong: repair the graph and rerun the affected slice from the integrated head.
+Every key, task, output, and file set must be lane-specific. Consume each child's durable handoff manifest and patch; do not infer changes from prose or scrape combined output. Verify results as they arrive. Integrate in dependency order, using slice ID only to break ties among ready slices. A conflict proves the ownership graph was wrong: repair the graph and rerun the affected slice from the integrated head.
 
 ## Verify each slice
 
@@ -103,27 +117,59 @@ Before integration:
 
 1. Derive the actual diff and changed paths from Git and the handoff artifact.
 2. Reject changes outside the closed file set.
-3. Independently run focused checks. Child-reported command success is evidence, not parent verification.
+3. Independently run focused slice checks. Child reports are not parent verification. Defer the full suite and cross-slice checks to the integrated worktree.
 4. Re-run claimed mutation proofs and confirm the named test fails under the mutation, then restore the implementation.
 5. Read every hunk against repository rules and local idiom. Check comments, error handling, hardcoded values, debug leftovers, duplicate abstractions, and vacuous tests.
 6. Integrate only verified paths. Never let one lane's green suite stand in for another's.
+
+## Outcome verification contract
+
+Use existing acceptance notes or the handoff, not a new report per task.
+For each material outcome, record:
+
+- Requirement, expected result, and baseline when comparing behavior.
+- Revision or working diff, relevant environment, inputs, and repeatable steps.
+- Actual observation, relevant failure or recovery cases, safe evidence reference,
+  what was only inferred, and what remains uncertain.
+- Status: **VERIFIED** (observations meet the criterion), **FAILED** (observed
+  mismatch), **BLOCKED** (missing prerequisite or permission), or **NOT VERIFIED**
+  (not run, stale, inconclusive, or insufficient evidence).
+
+Scale evidence to risk. Inspect rendered text for a copy change, capture the
+interaction and resulting state for UI behavior, compare sanitized requests and
+responses for an API, or measure performance under comparable conditions.
+A build or screenshot alone cannot establish unobserved behavior. Keep sensitive
+material out of records and reviewer packets. Do not deploy, trade, mutate live
+data, or raise privileges to collect evidence without specific authorization.
+
+The parent independently checks the evidence against the integrated change,
+repeating safe checks as needed. Never repeat a side effect just to verify it.
+Invalidate affected results after a repair or input change. Only VERIFIED
+satisfies a required outcome. Report the other statuses and the next safe check.
+
+For an approved formal check, record the exact property, model or code version,
+assumptions, tool and command, bounds, result, and any counterexample. A bounded
+search establishes only what was checked within those bounds. A proof applies
+only under its assumptions. Document the link to the implementation and verify
+required behavior separately. If a required proof is missing, keep it open.
 
 ## Gate the integrated phase
 
 After all required slices are integrated:
 
-1. Run all configured phase validation in the integrated worktree.
-2. Invoke `/skill:pi-review` over the complete baseline-to-head diff.
+1. Verify outcomes and run checks needed for review on the integrated state. Include the exact proposed plan edits, if any, in the review packet before freezing the full phase diff, including uncommitted and new files. Include sanitized evidence and gaps in the shared review brief.
+2. Invoke `/skill:pi-review` on that complete diff. Run remaining independent validation in parallel when safe. Collect both results before repair.
 3. Synthesize findings; do not forward raw reviewer output directly to a writer.
-4. Send accepted fixes to one writer. Use a managed repair worktree when the active branch must remain stable.
-5. The parent verifies repairs and reruns the affected checks. Include the verified scorecard receipt in the report.
-6. Follow `/skill:pi-review` for stopping rules. Do not resume reviewers for partial checks. If another review is required, send the entire updated diff to all four reviewers.
+4. Assign one file per repair writer. Parallelize only independent fixes in disjoint managed worktrees. Serialize shared behavior and dependencies.
+5. The parent verifies repairs and reruns affected checks, including invalidated outcome checks. Reuse passing results only if inputs are unchanged and policy permits. Include the verified scorecard receipt in the report.
+6. Apply proposed completion marks only after the outcome, review, scorecard, and validation gates pass. Verify the resulting diff matches the reviewed proposal plus verified repairs. Recheck affected inputs before claiming completion.
+7. Follow `/skill:pi-review` for stopping rules. Do not resume reviewers for partial checks. If another review is required, send the entire updated diff to all four reviewers.
 
 ## Completion gate
 
 Complete a slice or plan item only when:
 
-- acceptance behavior and required checks pass;
+- each required outcome is VERIFIED on the final state, and required checks pass;
 - the Pi Review gate and scorecard receipt are verified, with no unresolved blocker or major defect;
 - every P0–P3 finding has a recorded disposition, required FIX repairs are verified, and no CHECK is treated as a pass;
 - parent verification covers actual changed paths;
@@ -132,6 +178,12 @@ Complete a slice or plan item only when:
 Commit only at the authorized task or phase boundary. Stage exact paths, use repository commit conventions, and never push, merge, publish, deploy, or release without explicit authority.
 
 ## Failure handling
+
+Before retrying, reassigning, or stopping after a failed attempt, record the
+approach, evidence of failure, remaining changes, and next check in the existing
+plan, handoff, or progress notes. If a worker left no usable evidence, mark the
+attempt unknown and inspect the affected state before retrying. Do not guess.
+If no record is writable, include these facts in the handoff response.
 
 - Missing or disabled agent: stop and report the failed preflight.
 - Dirty tree blocks managed worktrees: preserve it; use one writer or ask how to isolate the work.

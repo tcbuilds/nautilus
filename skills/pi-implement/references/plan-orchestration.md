@@ -15,7 +15,7 @@ For each selected slice record:
 - focused checks and behavioral evidence;
 - mutation proof expected for new regression tests.
 
-Unknown ownership creates a dependency edge. Group the graph into waves of no more than four ready slices.
+Unknown ownership creates a dependency edge. Follow the main skill’s concurrency limits and start independent work as slots open.
 
 ## 2. Protect existing work
 
@@ -41,7 +41,7 @@ A blocked slice blocks its dependents but not independent completed slices. Retr
 
 ## 5. Verify and integrate
 
-For each completed slice in deterministic slice-ID order:
+Verify completed slices as they return. Integrate verified slices in dependency order when the parent is ready:
 
 1. Open its handoff manifest and actual patch.
 2. Compare changed paths with ownership.
@@ -56,19 +56,19 @@ If integration conflicts, stop. The ownership or dependency graph was wrong. Do 
 
 After all required slices are integrated:
 
-1. Run configured repository validation.
-2. Run one complete `/skill:pi-review` discovery pass over baseline to integrated head. All four reviewers get the same prompt and complete diff in fresh contexts.
-3. Synthesize accepted repairs into one writer contract.
-4. Rerun affected checks after repair.
+1. Verify outcomes against the integrated change under the pi-implement contract. Include sanitized evidence and gaps. Run checks needed for review first, include the exact proposed plan patch in the review packet, then freeze the complete diff including uncommitted and new files.
+2. Run `/skill:pi-review` on that full diff. Run remaining independent validation in parallel when safe. Collect both results before repairs.
+3. Assign accepted repairs under the same ownership and dependency rules as implementation.
+4. Recheck affected outcomes and required checks after repair. Do not mark the phase complete unless all required outcomes are VERIFIED.
 5. The parent verifies repairs and the scorecard receipt. Do not resume reviewers for partial checks.
 6. Follow Pi Review stopping rules. Reassess repeated failures before another repair.
-7. Run final validation. If another review is required, send the full updated diff to all four reviewers.
+7. Ensure required checks cover the final state. Reuse passing results only when inputs are unchanged and policy permits. If another review is required, send the full updated diff to all four reviewers.
 
-Only then mark parent checkboxes complete.
+Only then apply the reviewed completion marks. Check the resulting plan and integrated diff against the proposal and verified repairs. Rerun checks affected by the plan update even for local-only work. Keep the phase open if any gate fails.
 
 ## 7. Publish the phase boundary
 
-Before modifying the user branch, confirm its head and recorded dirty paths have not changed unexpectedly. Stage only exact phase paths and plan updates. Inspect the staged diff and rerun required checks in the publication worktree.
+Before modifying the user branch, confirm its head and recorded dirty paths have not changed unexpectedly. Stage only exact phase paths and plan updates. Inspect the staged diff. Confirm that required check results still apply to the staged changes, including plan updates, and to the publication worktree setup. Rerun a check if its inputs changed, you cannot verify that the earlier result still applies, or policy requires a fresh run. Do not skip required CI.
 
 Use Conventional Commits when repository policy does not specify another convention. Separate structural and behavioral commits when required. Never push without authority.
 

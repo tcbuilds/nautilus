@@ -71,7 +71,14 @@ work. Apply these rules before selecting repairs:
    Check that the reviewer agent and all configured model routes are available. Use
    `subagent({ action: "list", options: { capabilities: true } })`. Keep the
    reviewers within the applicable active-agent limit.
-3. Prepare one shared, source-only packet containing the complete diff, a short
+3. Include the approved requirements for this review scope, their acceptance
+   checks, exclusions, and authorized deferrals in the brief. Use short, safe
+   excerpts or references the reviewers can read. If required context is missing,
+   identify the coverage gap rather than assuming success or inventing scope.
+   Add a sanitized summary of expected versus observed results, check steps,
+   revision, relevant conditions, failure cases, and remaining gaps. Share only
+   permitted evidence; the parent checks anything that must stay private.
+   Prepare one shared packet containing the complete diff, a short
    change brief, and relevant source files. A Git ref alone is not enough when
    the reviewer cannot run Git. Do not include secrets, account records, logs,
    unrelated changes, earlier reviews, or another reviewer's findings.
@@ -238,7 +245,17 @@ Do not use an external agent CLI as a fallback for Pi-native review.
 Use the same prompt for all configured models, with the packet path filled in:
 
 > Read <packet-path> completely. Review the entire diff for bugs. Use the brief’s
-> acceptance checks and exclusions. For each bug, identify the broken requirement,
+> acceptance checks and exclusions. Compare the approved scope with the result
+> in both directions: incorrect behavior, missing required behavior, and changes
+> outside the approved scope. Check existing behavior before claiming an omission;
+> absence from the diff alone is not proof. For missing work, cite the requirement
+> and the affected path or integration point. Do not flag authorized deferrals.
+> Challenge the evidence: does it show the requested result on this revision,
+> including relevant failure paths? Flag stale results, missing comparisons,
+> and checks that would pass even with the defect. For formal claims check
+> assumptions, bounds, and the link to the code. Separate an unverified outcome
+> from an observed defect. Never infer success from a green build or consensus.
+> For each bug, identify the broken requirement,
 > regression, or safety risk. Group examples of the same failure and report the
 > common cause when known. Do not propose new requirements. List unrelated
 > issues separately as follow-ups, not release blockers.
@@ -259,7 +276,11 @@ Keep the parent report simple:
 - Which reviewers completed, and any failed or missing reviewers.
 - Deduplicated bugs: severity, file and line, trigger, impact, and brief repair
   direction. Distinguish new bugs from pre-existing issues.
-- Checks actually run, unrun checks, and material uncertainty.
+- Checks actually run, unrun checks, and material uncertainty. For each required
+  outcome, report expected versus observed results and evidence or the gap.
+  The parent resolves reviewer gaps against current evidence. A review receipt
+  does not verify behavior. Do not pass a required outcome that failed, was
+  blocked, or was not verified.
 - A triage table with the parent's severity, evidence, reachability, final
   **FIX / DON’T FIX / CHECK**, and short reason. If a classifier answered,
   include its model, labels, and suggested **FIX / DEFER / IGNORE_NIT**. Keep skipped
