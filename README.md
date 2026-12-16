@@ -4,37 +4,50 @@
 
 # Nautilus
 
-**Ask your coding agent to show what changed for the user.**
+**A playbook for spec-driven software development with AI coding agents.**
 
-Nautilus is a collection of skills, agent roles, and project templates for Pi, Claude Code, and Codex. Use one skill to tighten a spec or run a whole project in small, reviewable phases. The skills are instructions your agent follows, not a service with access to your repository.
+Nautilus helps developers use Pi, Claude Code, and Codex throughout the software development life cycle. It includes project templates, instructions for coding agents, and specialist roles for implementation and review.
 
-[Quickstart](#quickstart) · [Pi workflow](#the-pi-workflow) · [What counts as done?](#what-counts-as-done) · [Optional code proofs](#optional-code-proofs) · [Skills](skills-index.md) · [Agents](agents-index.md)
+In spec-driven development, you describe the required behavior in a specification (spec) before you write code. The spec explains who needs the feature, how it should work, and which changes are outside the project scope.
 
-## What counts as done?
+Use the spec to plan each phase and decide how to check the results. When a requirement changes, update the spec and the affected tasks together. After release, use feedback from users and incident reports to improve the next version.
 
-Say you ask for a **Save draft** button. A green build tells you the app compiles. A screenshot tells you the button exists. Neither tells you whether your work survives a refresh.
+[Life cycle](#the-software-development-life-cycle) · [Quickstart](#quickstart) · [Pi workflow](#the-pi-workflow) · [Skills](skills-index.md) · [Agents](agents-index.md) · [Templates](templates/)
 
-A useful acceptance check is: **save a draft, reload the page, reopen it, and compare the text.** Then check what happens if saving fails. Does the app keep the text and tell the user it wasn't saved?
+## The software development life cycle
 
-For each important result, the agent records what it expected, what it observed, how to repeat the check, and where to find the evidence. A short note can be enough. Keep credentials and private data out of reports.
+Use the phase guides to connect requirements, implementation decisions, and release checks. For an existing project, start with the first phase that needs attention.
 
-| Status | Meaning |
+| Phase | What to do |
 | --- | --- |
-| **VERIFIED** | The observed result meets the requirement. |
-| **FAILED** | The result contradicts the requirement. |
-| **BLOCKED** | A permission, tool, or other prerequisite is missing. |
-| **NOT VERIFIED** | The check didn't run, or the evidence is stale or inconclusive. |
+| [Explore the idea](workflow/00-discovery.md) | Identify the users, their problem, and the smallest useful change. Start with the [idea template](templates/idea-template.md). |
+| [Write the spec](workflow/01-spec-refinement.md) | Define the expected behavior, limits, and failure cases. Give an example for each important requirement. |
+| [Set up the project](workflow/02-init.md) | Record the coding rules, tools, and checks that apply to the project. |
+| [Plan the work](workflow/03-roadmap.md) | Divide the work into small phases. Link each task to a requirement and a way to check it. |
+| [Build and review](workflow/04-build.md) | Build one phase at a time. Review the changes and compare the results with the spec. |
+| [Prepare for release](skills/release-readiness/SKILL.md) | Check the release risks, approvals, and rollback steps before you deploy. |
+| [Respond to incidents](workflow/05-incident-response.md) | Assess the impact, restore service, and record what happened. |
+| [Review the project](workflow/06-retrospective.md) | Identify what worked and what to change. Add reusable lessons to the [playbook](workflow/07-maintaining-the-playbook.md). |
 
-Only **VERIFIED** counts toward completion of a required outcome. If a repair changes the behavior under review, check it again.
+### Example: Save a draft
+
+A user wants to save a draft and finish it later. The specification defines two requirements:
+
+- When the user reopens a saved draft, the editor must display the original text.
+- If the save operation fails, the editor must keep the unsaved text.
+
+The implementation plan must cover both requirements. If the plan describes only a successful save, add the missing failure case before development starts.
 
 ## Quickstart
 
-Choose the tools you use. Run the examples below from a Nautilus checkout. Review the installer scripts first. They download files from GitHub, default to `main`, and support `--ref` to select a revision.
+Clone the Nautilus repository and review the installation scripts before you run them. The scripts download files from the `main` branch on GitHub unless you specify a different revision with `--ref`.
 
 ```sh
 git clone https://github.com/tcbuilds/nautilus.git
 cd nautilus
 ```
+
+The `install-tools.sh` examples use `--no-overwrite` to protect existing skills. Without this option, `install-tools.sh` replaces the selected skill directories. Back up your local changes before you update them.
 
 ### Pi
 
@@ -43,9 +56,11 @@ sh install-tools.sh --dest "$HOME/.agents" --agents none --no-overwrite \
   --skills refine-spec,roadmap,pi-implement,pi-review,pi-review-scorecard,production-goal
 ```
 
-Run `/reload` in an existing Pi session. For implementation and review, check the [Pi prerequisites](SECURE_DELIVERY_PACK.md#prerequisites) and [four reviewer models](skills/pi-review/SKILL.md#required-models) first. Use Pi Goal only if you want automatic continuation. **Neither OpenRouter nor Lean is required for ordinary reviews.**
+If Pi is already open, run `/reload`. Before you build, check the [Pi requirements](SECURE_DELIVERY_PACK.md#prerequisites) and the [four reviewer models](skills/pi-review/SKILL.md#required-models). You do not need OpenRouter or Lean for an ordinary review.
 
 ### Claude Code and Codex
+
+Choose one command. If you already installed the Pi skills, remove `refine-spec,roadmap` from the Codex list. Pi and Codex use the same skill directory.
 
 ```sh
 # Claude Code (includes the Codex review gate)
@@ -57,66 +72,88 @@ sh install-tools.sh --dest "$HOME/.agents" --no-overwrite --agents none --codex-
   --skills refine-spec,roadmap,codex-implement,codex-review
 ```
 
-Choose the command for your agent. If you already installed the Pi set, omit `refine-spec,roadmap` from the Codex list. The Claude build workflow uses the Codex review gate, so configure the Codex CLI before building. The Codex profile option also installs profiles under `CODEX_HOME` or `~/.codex`. See the [Secure Delivery Pack](SECURE_DELIVERY_PACK.md) for runtime requirements and agent roles. Check `sh install-tools.sh --help` for filters. Without `--no-overwrite`, the installer replaces selected skill directories. Back up local edits first.
+The Claude Code build skill uses Codex for review. Configure the Codex CLI before you build. The `--codex-profiles` option installs profiles in `CODEX_HOME` or `~/.codex`. See the [Secure Delivery Pack](SECURE_DELIVERY_PACK.md) for tool requirements and agent roles.
+
+For more options, run `sh install-tools.sh --help`. To install files manually, copy the [skill directories](skills/), [agent files](agents/), or [templates](templates/) you need.
 
 ### Project standards
+
+Replace the example path with your project directory. Select the languages you use.
 
 ```sh
 sh install.sh --dest /path/to/your/project --lang rust,python,typescript
 ```
 
-Replace the path and choose the languages you need. This adds [project rules](templates/claude-rules/) under `.claude/rules/`. See `sh install.sh --help` for options. For manual installation, copy only the [skill directories](skills/), [agent files](agents/), or [templates](templates/) you need from your checkout.
+This command adds [project rules](templates/claude-rules/) to `.claude/rules/`. The `install.sh` script keeps existing rules unless you use `--force`. Run `sh install.sh --help` for more options.
 
 ## The Pi workflow
 
-Start where your project is. If you already have a plan, go straight to the audit.
+Open your project in Pi and select the starting point that matches your current work. Start at step 1 with a draft specification or step 3 with an existing implementation plan.
 
-| Step | Run in Pi | What happens |
+| Step | Run in Pi | Result |
 | --- | --- | --- |
-| 1. Define success | `/skill:refine-spec idea.md` | Clear up important decisions, failure cases, and limits. |
-| 2. Make a plan | `/skill:roadmap` | Turn the spec into `implementation_plan.md` with useful milestones and checks. |
-| 3. Audit the plan | `/skill:roadmap analyze` | Find missing requirements, extra work, and gaps in verification without editing files. |
-| 4. Build a phase | `/skill:pi-implement phase` | Implement the next phase, verify the results, and run independent review. |
-| 5. Compare reviewers | `/skill:pi-review-scorecard` | Inspect local history, including confirmed findings, completion rates, time, and estimated costs. |
+| 1. Refine the spec | `/skill:refine-spec idea.md` | The agent asks about gaps and updates the draft. Replace `idea.md` with your file name. |
+| 2. Make a plan | `/skill:roadmap` | The agent writes tasks and checks in `implementation_plan.md`. |
+| 3. Check the plan | `/skill:roadmap analyze` | The agent reports missing requirements, extra work, and missing checks. It does not edit files. |
+| 4. Build a phase | `/skill:pi-implement phase` | The agent builds the next phase, checks the results, and starts an independent review. |
 
-Resolve material gaps before building. Use `/skill:pi-implement` for one task or `/skill:pi-implement all` for the remaining plan. For an existing diff, run `/skill:pi-review` directly. You don't need a second review just because implementation finished.
+Resolve gaps that affect the work before you build. Use `/skill:pi-implement` for one task or `/skill:pi-implement all` for the rest of the plan.
 
-[Pi Review](skills/pi-review/SKILL.md) sends the same complete diff to four independent reviewers. The parent agent checks their claims against the evidence and records the [scorecard](skills/pi-review-scorecard/SKILL.md). An optional classifier can advise the parent. Keep `~/.local/state/pi-review/history.sqlite3` private.
+### Review a change
+
+Pi Implement starts [Pi Review](skills/pi-review/SKILL.md) at the end of each phase. To review an existing change on its own, run `/skill:pi-review`.
+
+Each of the four independent reviewers examines the complete set of changes against the approved requirements. The main agent checks each finding against the evidence and records the results. Run `/skill:pi-review-scorecard` to compare confirmed findings, review times, and estimated costs. Keep the [scorecard](skills/pi-review-scorecard/SKILL.md) database private: `~/.local/state/pi-review/history.sqlite3`.
 
 ### Let Pi continue between phases
 
-After the plan audit, use `/skill:production-goal` **instead of** starting a manual build. It prepares a project-specific goal file. Read it, check the permissions and limits, then submit the command it prints, usually `/goal production-goal.md`.
+If you use Pi Goal, you can replace step 4 with `/skill:production-goal`. This [skill](skills/production-goal/SKILL.md) writes a goal file. It does not start the work.
 
-[Production Goal](skills/production-goal/SKILL.md) tells the supervisor to check the repository on resume, finish outstanding verification, and keep enough evidence for another session to continue. Creating the file does not start work. Publication and live changes need separate authority.
+Read the file and check the permissions and limits. Then run the command the skill gives you, usually `/goal production-goal.md`. When work resumes, the agent checks the project files and completes any missing checks before it starts the next phase. Publishing changes or changing a live system requires separate permission.
+
+## What counts as done?
+
+Return to the draft example. A screenshot shows the **Save draft** button. It cannot tell you if the text survives a reload.
+
+1. Save a draft. Reload the page and open the draft again. Compare the text with the original.
+2. In a safe test environment, make the save fail. Check that the editor keeps the unsaved text.
+
+For each requirement, record the expected result, the actual result, and the steps to repeat the check. Include a reference to the evidence so another developer can verify the result. Remove credentials and private data from reports.
+
+| Status | Meaning |
+| --- | --- |
+| **VERIFIED** | The result meets the requirement. |
+| **FAILED** | The result does not meet the requirement. |
+| **BLOCKED** | A required tool, permission, or other resource is missing. |
+| **NOT VERIFIED** | The check did not run, or the evidence is old or unclear. |
+
+Each required result must be **VERIFIED**. If a repair changes the behavior, repeat the affected checks.
 
 ## Optional code proofs
 
-A normal check asks, “Did this work for the inputs we tried?” A mathematical proof asks, “Does this rule hold for **every** input covered by these assumptions?”
+Most projects need only the checks in the plan. For a critical rule, a mathematical proof can cover all inputs that meet a set of assumptions.
 
-Suppose you want to sort a list without losing any items. Returning an empty list would satisfy “the output is sorted.” The rule also needs to say **keep every input item, including duplicates**. That’s why reviewers check the rule itself as well as the proof.
+Suppose a function must sort a list and keep every item. An empty list is in order, even if the original list had ten items. A proof that checks only the order would miss the loss. Check both the order and the contents, including duplicates.
 
-Nautilus can use [Meta Code Proof](https://github.com/facebookresearch/code-proof) for selected high-risk rules. Install it separately using [Meta's instructions](https://github.com/facebookresearch/code-proof#install). It is not bundled with Nautilus. Use a Python 3.11+ environment and the Lean version pinned by the skill. If your default Python is older and you use `uv`, you can check Breeze setup without changing the system Python:
+Nautilus does not include [Meta Code Proof](https://github.com/facebookresearch/code-proof). If you need it, follow [Meta's installation instructions](https://github.com/facebookresearch/code-proof#install). Use Python 3.11 or later and the Lean version that the skill specifies.
+
+| Mode | Use it for | What the proof covers |
+| --- | --- | --- |
+| Breeze | A small calculation | A simplified model of the function. |
+| Flight | A rule that spans several functions | A translation that models part of the programming language. |
+| Cert | A supported C program on Linux x86-64 | The extracted C program under CompCert's rules and the stated assumptions. |
+
+If you use `uv`, this command checks the Breeze setup without changing your system Python. The check can download tools and build libraries. Run it only with trusted code or in an isolated environment.
 
 ```sh
 (cd "$HOME/.agents/skills/code-proof" && \
   uv run --no-project --python 3.12 bash scripts/preflight.sh --lane breeze)
 ```
 
-Preflight can download tools and build libraries. It does **not** prove anything about your application. Only run trusted code or use an isolated environment.
+Agree on the rule, mode, and budget before you start. The agent reports **PROVED**, **REFUTED**, **INCONCLUSIVE**, or **NOT ATTEMPTED**. A proof about a model does not replace a required check of the running software.
 
-| Mode | When it helps | What a successful proof covers |
-| --- | --- | --- |
-| Breeze | A small calculation or function | A simplified model of the function. |
-| Flight | A rule spanning several functions | A translation using a tested but incomplete language model. |
-| Cert | A supported C program on Linux x86-64 | Extracted C under CompCert's formal rules and stated assumptions. |
+## More resources
 
-Try asking: *“Identify one important rule in this calculation. Explain what Breeze could check, what it would miss, and the expected cost before starting.”*
-
-Agree on the rule, mode, and budget first. The agent reports **PROVED**, **REFUTED**, **INCONCLUSIVE**, or **NOT ATTEMPTED** separately from observed behavior. A model can be wrong. Check counterexamples against real code when safe, and never replace a required runtime check with a proof.
-
-## Explore the playbook
-
-- **Plan:** [Discovery](workflow/00-discovery.md) · [Spec refinement](workflow/01-spec-refinement.md) · [Project setup](workflow/02-init.md) · [Roadmap](workflow/03-roadmap.md)
-- **Deliver:** [Build](workflow/04-build.md) · [Incident response](workflow/05-incident-response.md) · [Retrospective](workflow/06-retrospective.md) · [Maintain the playbook](workflow/07-maintaining-the-playbook.md)
-- **Reference:** [Skills](skills-index.md) · [Agents](agents-index.md) · [Token economy](token-economy.md) · [LGTM](https://github.com/tcbuilds/lgtm)
-- **Contribute:** [Contribution guide](CONTRIBUTING.md) · [Security policy](SECURITY.md) · [MIT license](LICENSE)
+- [Skill catalog](skills-index.md) · [Agent roles](agents-index.md) · [Project templates](templates/)
+- [Token use](token-economy.md) · [LGTM](https://github.com/tcbuilds/lgtm) · [Secure Delivery Pack](SECURE_DELIVERY_PACK.md)
+- [Contribution guide](CONTRIBUTING.md) · [Security policy](SECURITY.md) · [MIT license](LICENSE)
